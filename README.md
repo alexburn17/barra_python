@@ -9,7 +9,7 @@
 
 ## About barracuda
 
-Barracuda's main objective is to make tasks like loading, rescaling, merging, and conducting mathmatical operations on spatiotemporal (or other D-dimensional data sets) easier for the user by providing a set of concise yet powerful functions. Barracuda opperations utilize a cube-like structure for all data sets that makes storing and manipulating large D-dimensional datasets more efficient. For scientists working with spatiotemporal data (such as climate or weather data sets) barracuda is an ideal platform that allows the user to focus on the science rather than the coding.
+The main objective of the barracuda python is to make tasks like loading, rescaling, merging, and conducting mathmatical operations on spatiotemporal (or other D-dimensional data sets) easier for the user by providing a set of concise yet powerful functions. Barracuda opperations utilize a cube-like structure for all data sets that makes storing and manipulating large D-dimensional datasets more efficient. For scientists working with spatiotemporal data (such as climate or weather data sets) barracuda is an ideal platform that allows the user to focus on the science rather than the coding.
 
 ## Main Functionality
 Barracuda is in the beta stage (version number = 0.0.1) and additional functionality will be added on a regular basis. The current functionality of barracuda is below:
