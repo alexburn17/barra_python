@@ -133,7 +133,7 @@ class read_data(object):
 
             else:
 
-                print("ERROR: length of time array does not equal the number of bands in the data set!")
+                raise ValueError('length of time array does not equal the number of bands in the data set!')
                 quit() # exit program and display message when no file names provided
 
 
@@ -159,6 +159,7 @@ corners = ds.upper_left_corner()
 size = ds.pixel_size()
 bands = ds.number_of_bands()
 
+ds.change_time(0, [101, 101], 1)
 
 times = ds.extract_time()
 
