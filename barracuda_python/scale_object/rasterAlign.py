@@ -2,6 +2,7 @@ from osgeo import gdal
 import glob
 import numpy as np
 
+
 ######################################################################################################################
 # DESCRIPTION: This function called raster_align takes a list of raster names, loads the rasters
 # into memory and ensures they have the same aligned structure with the correct SRS codes and consitant resolutions

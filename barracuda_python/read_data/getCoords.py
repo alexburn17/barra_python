@@ -19,7 +19,7 @@ from osgeo import gdal
 def get_coords(trimmedRasts=None):
 
     if trimmedRasts is None:
-            print("Error: No raster list provided! Please pass get_coords a list of rasters processed by taster_trim.")
+            print("Error: No raster list provided! Please pass get_coords a list of rasters processed by raster_trim.")
             quit() # exit program and display message when no file names provided
 
     ###################################################################################################
