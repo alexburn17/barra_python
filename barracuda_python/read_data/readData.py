@@ -113,6 +113,48 @@ class read_data(object):
 
         return self.barracudaObject[3]
 
+    def get_raster_dimensions(self):
+
+        dimList = []
+        for i in range(len(self.barracudaObject[0])):
+
+            xDim = self.barracudaObject[0][i].RasterXSize
+            yDim = self.barracudaObject[0][i].RasterYSize
+
+            tempTup = tuple([xDim, yDim])
+            dimList.append(tempTup)
+
+        return dimList
+
+
+    def get_data_range(self):
+
+        rangeList = []
+        for i in range(len(self.barracudaObject[0])):
+
+            band = (self.barracudaObject[0][i].GetRasterBand(1))
+            max = band.GetMaximum()
+            min = band.GetMinimum()
+
+            tempTup = tuple([min, max])
+            rangeList.append(tempTup)
+
+        return rangeList
+
+    def get_nodata_value(self):
+
+        nodatList = []
+
+        for i in range(len(self.barracudaObject[0])):
+
+            band = (self.barracudaObject[0][i].GetRasterBand(1))
+            nodat = band.GetNoDataValue()
+
+            nodatList.append(nodat)
+
+        return nodatList
+
+
 
     def change_time(self, start, stop, interval):
 
@@ -158,12 +200,14 @@ unit = ds.extract_units()
 corners = ds.upper_left_corner()
 size = ds.pixel_size()
 bands = ds.number_of_bands()
-
 ds.change_time(0, [101, 101], 1)
-
 times = ds.extract_time()
+dims = ds.get_raster_dimensions()
+ranges = ds.get_data_range()
+nodat = ds.get_nodata_value()
 
-print(times)
+
+print(nodat)
 
 
 
