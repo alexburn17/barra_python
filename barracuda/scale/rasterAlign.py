@@ -1,5 +1,6 @@
 from osgeo import gdal
-import glob
+from barracuda.objects.makeObject import make_object
+from barracuda.objects.readData import read_data
 import numpy as np
 
 
@@ -19,49 +20,39 @@ import numpy as np
 # OUTPUT:
 # It outputs a list of rescaled and gepspatialy aligned rasters
 ######################################################################################################################
-def raster_align(rastNames=None, resolution=None, SRS=3857, noneVal=-9999):
+def raster_align(data=None, resolution=None, SRS=None, noneVal=None):
 
-    if rastNames is None:
-        print("Error: No file list provided! Please pass raster_align a list of raster file names.")
-        quit() # exit program and display message when no file names provided
+    if resolution == None:
+        resolution = np.max(data.pixel_size())
+    if SRS == None:
+        SRS_code = data.extract_epsg_code()[0]
+    else:
+        # define the espg code as a character for GDAL
+        SRS_code = "EPSG:" + str(SRS)
+    if noneVal == None:
+        noneVal = data.get_nodata_value()[0]
 
-    # define the espg code as a character for GDAL
-    SRS_code = "EPSG:" + str(SRS)
 
-    timeList = len(rastNames) # time dimension for list
+    objSize = len(data.extract_epsg_code()) # time dimension for list
 
     # initialize a mat to store files in during the loop and one to store the modification
-    dataMat = [[0] * timeList for i in range(3)]
+    dataMat = [[0] * objSize for i in range(2)]
 
 
     # create a list of rasters in first column
-    for t in range(timeList):
-        dataMat[0][t] = gdal.Open(rastNames[t])
-
-    # if resolution is not provided, default to the greatest common resolution
-    if resolution is None:
-        # get greatest common dimension
-        for j in range(timeList):
-
-            # put on same scale based on the SRS code to get consistant resolution values
-            temp = gdal.Warp('', dataMat[0][j], dstSRS=SRS_code, format='VRT')
-            dataMat[1][j] = temp.GetGeoTransform()[1]
-
-        temp=None # flush from disk
-
-        # get max resolution value
-        resolution = np.max(dataMat[1])
+    for i in range(objSize):
+        dataMat[0][i] = data.extract_original_data()[i]
 
 
     # do transformation and alignment
-    for i in range(timeList):
-        dataMat[2][i] = gdal.Warp('', dataMat[0][i], targetAlignedPixels=True, dstSRS=SRS_code, format='MEM',
+    for i in range(objSize):
+        dataMat[1][i] = gdal.Warp('', dataMat[0][i], targetAlignedPixels=True, dstSRS=SRS_code, format='MEM',
         xRes=resolution, yRes=-resolution, dstNodata=noneVal)
 
+    # make a barracuda object
+    outObj = make_object(dataMat[1])
 
-
-
-    return dataMat[2]
+    return outObj
 ######################################################################################################################
 # END FUNCTION
 ######################################################################################################################

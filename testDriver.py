@@ -1,5 +1,9 @@
-import barracuda
-
+from barracuda.objects.makeObject import make_object
+from barracuda.objects.readData import read_data
+from barracuda.scale.rasterAlign import raster_align
+from barracuda.scale.trimMultiBand import raster_trim_multi
+from barracuda.scale.rasterTrim import raster_trim
+from osgeo import gdal
 
 # read in data set
 ########################################################################################################################
@@ -8,16 +12,18 @@ path1 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_di
 path2 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_10km.tif"
 #path3 = "/Users/pburnham/Documents/geospatialData/dayl_1981_rescaled.nc4"
 
-data = [path2, path2]
+data = [path1, path2]
 
-#ds = read_data(data)
+ds = read_data(data)
 ########################################################################################################################
 
+newObj = raster_align(data=ds)
 
-# gdl = ds.extract_original_data()
-#
-#
-# newObj = make_object(gdl)
+x = raster_trim(newObj)
+
+
+
+
 
 
 #
@@ -35,4 +41,5 @@ data = [path2, path2]
 # #array = ds.get_raster_data()
 # #arrays = ds.get_bands(min=1, max=2, rasters = [0])
 # lat = ds.get_latitude()
-# long = ds.get_longitude()
+#long = ds.get_longitude()
+

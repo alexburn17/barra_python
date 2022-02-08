@@ -1,6 +1,9 @@
 import re
 import numpy as np
 from osgeo import gdal
+from barracuda.objects.makeObject import make_object
+from barracuda.objects.readData import read_data
+
 
 ######################################################################################################################
 # DESCRIPTION: raster_trim takes a list of rasters as trims them to the greatest common dimensions
@@ -19,14 +22,13 @@ from osgeo import gdal
 # for the upper left and lower right corners and the GDAL geotransform output vector
 ######################################################################################################################
 
-def raster_trim(rastList=None):
-
-    if rastList is None:
-            print("Error: No raster list provided! Please pass raster_trim a list of rasters processed by raster_align.")
-            quit() # exit program and display message when no file names provided
+def raster_trim(data=None):
 
 
     outList = [] # initialize a list
+
+    # bring in raster objects
+    rastList = data.extract_original_data()
 
     # create matrix for storing corner data
     cornerArray = np.empty(shape=(len(rastList),4))
@@ -61,45 +63,25 @@ def raster_trim(rastList=None):
 
     #p1 = point upper left of bounding box
     #p2 = point bottom right of bounding box
-    p1 = (cornersCommon[0], cornersCommon[1])
-    p2 = (cornersCommon[2], cornersCommon[3])
+#     p1 = (cornersCommon[0], cornersCommon[1])
+#     p2 = (cornersCommon[2], cornersCommon[3])
 
-    # create matrix for bounding data
-    tempArray = np.empty(shape=(1,4))
+    ulx=cornersCommon[0]
+    uly=cornersCommon[1]
+    lrx=cornersCommon[2]
+    lry=cornersCommon[3]
 
     # loop to find common bounding box
     for i in range(len(rastList)):
 
-        # these need to be indexed the same way
-        gt = rastList[i].GetGeoTransform()
-        band = rastList[i].GetRasterBand(1)
-
-        # get pixel sizes and the lower left of the raster
-        xinit = gt[0]
-        yinit = gt[3]
-        xsize = gt[1]
-        ysize = gt[5]
-
-        # get row and columns
-        row1 = (p1[1] - yinit)/ysize
-        col1 = (p1[0] - xinit)/xsize
-        row2 = (p2[1] - yinit)/ysize
-        col2 = (p2[0] - xinit)/xsize
-
-        # floating point calcs and conver to ints
-        tempArray[0,:] = [col1, row1, col2 - col1, row2 - row1]
-        tempInt = tempArray.astype(np.int)
-
         # trim the matrix
-        dataLayer = band.ReadAsArray( int(tempInt[0,0]), int(tempInt[0,1]), int(tempInt[0,2]), int(tempInt[0,3]) )
+        trimData = gdal.Translate('', rastList[i], projWin=[ulx, uly, lrx, lry], format='MEM')
 
         # append the data layers to the list
-        outList.append(dataLayer)
+        outList.append(trimData)
 
         ###################################################################################################
 
-    # add the common coords and geotransform data
-    outList.append(cornersCommon)
-    outList.append(gt)
+    outObj = make_object(outList)
 
-    return outList
+    return outObj
