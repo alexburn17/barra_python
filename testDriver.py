@@ -1,5 +1,4 @@
-import read_data.readData
-
+import barracuda
 
 
 # read in data set

@@ -1,0 +1,1 @@
+from write_data import __init__
