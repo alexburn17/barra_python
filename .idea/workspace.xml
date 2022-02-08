@@ -2,7 +2,9 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="319165a6-1de4-4989-a66a-74fd26c148e4" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/barracuda_python/testDriver.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/barracuda_python/read_data/getCoords.py" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/barracuda_python/read_data/readData.py" beforeDir="false" afterPath="$PROJECT_DIR$/barracuda_python/read_data/readData.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -40,7 +42,7 @@
     <property name="settings.editor.selected.configurable" value="reference.settingsdialog.IDE.editor.colors" />
   </component>
   <component name="RunManager">
-    <configuration name="readData" type="PythonConfigurationType" factoryName="Python" nameIsGenerated="true">
+    <configuration name="make_object" type="PythonConfigurationType" factoryName="Python" nameIsGenerated="true">
       <module name="barra_python" />
       <option name="INTERPRETER_OPTIONS" value="" />
       <option name="PARENT_ENVS" value="true" />
@@ -52,7 +54,7 @@
       <option name="IS_MODULE_SDK" value="false" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/barracuda_python/read_data/readData.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/barracuda_python/read_data/make_object.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
