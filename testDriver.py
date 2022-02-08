@@ -1,9 +1,9 @@
 from barracuda.objects.makeObject import make_object
 from barracuda.objects.readData import read_data
 from barracuda.scale.rasterAlign import raster_align
-from barracuda.scale.trimMultiBand import raster_trim_multi
 from barracuda.scale.rasterTrim import raster_trim
 from osgeo import gdal
+import numpy as np
 
 # read in data set
 ########################################################################################################################
@@ -19,14 +19,16 @@ ds = read_data(data)
 
 newObj = raster_align(data=ds)
 
-x = raster_trim(newObj)
+trimmed = raster_trim(newObj)
 
 
 
 
 
 
-#
+
+
+
 # gdl = ds.extract_original_data()
 # epsg = ds.extract_epsg_code()
 # unit = ds.extract_units()
@@ -41,5 +43,5 @@ x = raster_trim(newObj)
 # #array = ds.get_raster_data()
 # #arrays = ds.get_bands(min=1, max=2, rasters = [0])
 # lat = ds.get_latitude()
-#long = ds.get_longitude()
+# long = ds.get_longitude()
 
