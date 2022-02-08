@@ -1,5 +1,5 @@
-from readData import *
-from makeObject import *
+import read_data.readData
+
 
 
 # read in data set
@@ -11,14 +11,14 @@ path2 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_di
 
 data = [path2, path2]
 
-ds = read_data(data)
+#ds = read_data(data)
 ########################################################################################################################
 
 
-gdl = ds.extract_original_data()
-
-
-newObj = make_object(gdl)
+# gdl = ds.extract_original_data()
+#
+#
+# newObj = make_object(gdl)
 
 
 #
