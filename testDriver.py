@@ -17,20 +17,13 @@ data = [path1, path2]
 ds = read_data(data)
 ########################################################################################################################
 
-# newObj = raster_align(data=ds)
-#
-# trimmed = raster_trim(newObj)
-
-
-
-
-
-
+newObj = raster_align(data=ds)
+trimmed = raster_trim(newObj)
 
 
 
 # gdl = ds.extract_original_data()
-epsg = ds.extract_epsg_code()
+# epsg = ds.extract_epsg_code()
 # unit = ds.extract_units()
 # corners = ds.upper_left_corner()
 # size = ds.pixel_size()
@@ -45,4 +38,4 @@ epsg = ds.extract_epsg_code()
 # lat = ds.get_latitude()
 # long = ds.get_longitude()
 
-print(epsg)
+
