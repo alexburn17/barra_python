@@ -1,6 +1,5 @@
 from osgeo import gdal
-from barracuda.objects.makeObject import make_object
-from barracuda.objects.readData import read_data
+from barracuda.objects.fileObject import file_object
 import numpy as np
 
 
@@ -46,11 +45,11 @@ def raster_align(data=None, resolution=None, SRS=None, noneVal=None):
 
     # do transformation and alignment
     for i in range(objSize):
-        dataMat[1][i] = gdal.Warp('', dataMat[0][i], targetAlignedPixels=True, dstSRS=SRS_code, format='MEM',
-        xRes=resolution, yRes=-resolution, dstNodata=noneVal)
+        dataMat[1][i] = gdal.Warp('', dataMat[0][i], targetAlignedPixels=True, dstSRS=SRS_code, format='VRT',
+        xRes=resolution, yRes=-resolution, dstNodata=noneVal) # format='MEM'
 
     # make a barracuda object
-    outObj = make_object(dataMat[1])
+    outObj = file_object(dataMat[1])
 
     return outObj
 ######################################################################################################################

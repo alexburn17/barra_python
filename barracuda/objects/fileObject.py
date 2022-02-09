@@ -2,39 +2,33 @@ from osgeo import gdal
 from osgeo import osr
 import numpy as np
 import netCDF4 as nc
-import imageio as im
 
 
-
-class read_data(object):
+class file_object(object):
 
     def __init__(self, dataList):
 
         # Initialize an emty storage matrix
-        objMat = [[0] * len(dataList) for i in range( 5 )]
+        objMat = [[0] * len(dataList) for i in range( 4 )]
 
         # create a list of rasters
         for i in range(len(dataList)):
-            if ".nc" in dataList[i]:
-                objMat[0][i] = nc.Dataset(dataList[i], "w", format="NETCDF4")
-            else:
 
-                # main data set opened in gdal
-                objMat[0][i] = gdal.Open(dataList[i])
+            # main data set opened in gdal
+            objMat[0][i] = dataList[i]
 
-                # get projection data
-                objMat[1][i] = osr.SpatialReference(wkt=objMat[0][i].GetProjection())
+            # get projection data
+            objMat[1][i] = osr.SpatialReference(wkt=objMat[0][i].GetProjection())
 
-                # extract geo transform from gdal object
-                objMat[2][i]=objMat[0][i].GetGeoTransform()
+            # extract geo transform from gdal object
+            objMat[2][i]=objMat[0][i].GetGeoTransform()
 
-                # set time vector
-                max = objMat[0][i].RasterCount
-                min = 0
+            # set time vector
+            max = objMat[0][i].RasterCount
+            min = 0
 
-                objMat[3][i] = np.arange(min, max, 1)
+            objMat[3][i] = np.arange(min, max, 1)
 
-                objMat[4][i] = dataList[i]
 
         # save as barracuda object
         self.barracudaObject = objMat
@@ -239,12 +233,16 @@ class read_data(object):
         outList = []
 
         for i in range(len(self.barracudaObject[0])):
+            tempMat = []
+            obj = self.barracudaObject[0][i]
 
-            file = self.barracudaObject[4][i]
-            print(file)
-            arr = im.imread(file)
+            for j in range(self.number_of_bands()[i]):
 
-            outList.append(arr)
+                band = obj.GetRasterBand(j+1).ReadAsArray()
+                tempMat.append(band)
+                #print(j)
+            outMat = np.stack(tempMat, axis=2)
+            outList.append(outMat)
 
         return outList
 
@@ -271,6 +269,7 @@ class read_data(object):
 
                 raise ValueError('length of time array does not equal the number of bands in the data set!')
                 quit() # exit program and display message when no file names provided
+
 
 
 

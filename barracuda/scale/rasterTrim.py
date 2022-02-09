@@ -1,8 +1,7 @@
 import re
 import numpy as np
 from osgeo import gdal
-from barracuda.objects.makeObject import make_object
-from barracuda.objects.readData import read_data
+from barracuda.objects.fileObject import file_object
 
 
 ######################################################################################################################
@@ -75,13 +74,13 @@ def raster_trim(data=None):
     for i in range(len(rastList)):
 
         # trim the matrix
-        trimData = gdal.Translate('', rastList[i], projWin=[ulx, uly, lrx, lry], format='MEM')
+        trimData = gdal.Translate('', rastList[i], projWin=[ulx, uly, lrx, lry], format='VRT')
 
         # append the data layers to the list
         outList.append(trimData)
 
         ###################################################################################################
 
-    outObj = make_object(outList)
+    outObj = file_object(outList)
 
     return outObj

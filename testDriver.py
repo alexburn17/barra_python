@@ -1,7 +1,8 @@
-from barracuda.objects.makeObject import make_object
-from barracuda.objects.readData import read_data
+#from barracuda.objects.makeObject import make_object
+from barracuda.input.readData import read_data
 from barracuda.scale.rasterAlign import raster_align
 from barracuda.scale.rasterTrim import raster_trim
+from barracuda.objects.fileObject import file_object
 from osgeo import gdal
 import numpy as np
 
@@ -15,10 +16,31 @@ path2 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_di
 data = [path1, path2]
 
 ds = read_data(data)
+
 ########################################################################################################################
 
 newObj = raster_align(data=ds)
 trimmed = raster_trim(newObj)
+
+print([ds.extract_original_data()[0].GetRasterBand(1), ds.extract_original_data()[0].GetRasterBand(2)])
+
+vrt = gdal.BuildVRT("", ds.extract_original_data(), separate=True)
+
+#vrt = trimmed.extract_original_data()[0]
+#
+#
+#
+# vrt.AddBand(gdal.GDT_Float32)
+
+
+x = file_object([vrt])
+
+dsb = x.number_of_bands()
+print(dsb)
+
+dsb = ds.number_of_bands()
+print(dsb)
+
 
 
 
