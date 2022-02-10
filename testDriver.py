@@ -3,6 +3,7 @@ from barracuda.input.readData import read_data
 from barracuda.scale.rasterAlign import raster_align
 from barracuda.scale.rasterTrim import raster_trim
 from barracuda.objects.fileObject import file_object
+from barracuda.operations.makeCube import make_cube
 from osgeo import gdal
 import numpy as np
 
@@ -22,17 +23,23 @@ ds = read_data(data)
 newObj = raster_align(data=ds)
 trimmed = raster_trim(newObj)
 
-dataList = []
+ds = make_cube(data = trimmed, variables=["population"], cubePerVar=False)
 
-for i in range(len(trimmed.extract_original_data())):
-    for j in range(trimmed.number_of_bands()[i]):
+print(ds.get_latitude())
 
-        dataList.append(gdal.BuildVRT("", trimmed.extract_original_data()[i], bandList = [j+1]))
 
-bdata = gdal.BuildVRT("", dataList, separate=True)
 
-x = file_object([bdata])
-print(x.get_latitude())
+# dataList = []
+#
+# for i in range(len(trimmed.extract_original_data())):
+#     for j in range(trimmed.number_of_bands()[i]):
+#
+#         dataList.append(gdal.BuildVRT("", trimmed.extract_original_data()[i], bandList = [j+1]))
+#
+# bdata = gdal.BuildVRT("", dataList, separate=True)
+#
+# x = file_object([bdata])
+# print(x.get_latitude())
 
 
 

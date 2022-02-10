@@ -4,271 +4,211 @@ import numpy as np
 import netCDF4 as nc
 
 
-class file_object(object):
+class cube(object):
 
     def __init__(self, dataList):
 
         # Initialize an emty storage matrix
-        objMat = [[0] * len(dataList) for i in range( 4 )]
+        objMat = [None] * 4
 
-        # create a list of rasters
-        for i in range(len(dataList)):
+        # main data set opened in gdal
+        objMat[0] = dataList
 
-            # main data set opened in gdal
-            objMat[0][i] = dataList[i]
+        # get projection data
+        objMat[1] = osr.SpatialReference(wkt=objMat[0].GetProjection())
 
-            # get projection data
-            objMat[1][i] = osr.SpatialReference(wkt=objMat[0][i].GetProjection())
+        # extract geo transform from gdal object
+        objMat[2]=objMat[0].GetGeoTransform()
 
-            # extract geo transform from gdal object
-            objMat[2][i]=objMat[0][i].GetGeoTransform()
+        # set time vector
+        max = objMat[0].RasterCount
+        min = 0
 
-            # set time vector
-            max = objMat[0][i].RasterCount
-            min = 0
-
-            objMat[3][i] = np.arange(min, max, 1)
+        objMat[3] = np.arange(min, max, 1)
 
 
         # save as barracuda object
-        self.barracudaObject = objMat
+        self.cubeObj = objMat
 
 
     # returns a list of gdal or netcdf4 objects
     def extract_original_data(self):
 
-        return self.barracudaObject[0]
+        return self.cubeObj[0]
 
 
     # returns a list of SRS codes for each raster
     def extract_epsg_code(self):
 
-        epsgList = []
-        for i in range(len(self.barracudaObject[0])):
+        code = self.cubeObj[1].GetAttrValue('AUTHORITY',1)
+        epsg = ("EPSG:" + str(code))
 
-            code = self.barracudaObject[1][i].GetAttrValue('AUTHORITY',1)
-            epsgList.append("EPSG:" + str(code))
-
-        return epsgList
+        return epsg
 
 
 
     def extract_units(self):
 
-        unitList = []
-        for i in range(len(self.barracudaObject[0])):
-            unit = self.barracudaObject[1][i].GetAttrValue('UNIT',0)
 
-            unitList.append(unit)
+        unit = self.cubeObj[1].GetAttrValue('UNIT',0)
 
-        return unitList
+        return unit
 
 
 
     def upper_left_corner(self):
 
-        cornerList = []
-        for i in range(len(self.barracudaObject[0])):
 
-            v = self.barracudaObject[2][i]
-            corner = [v[i] for i in [3,0]]
+        v = self.cubeObj[2]
+        corner = [v[i] for i in [3,0]]
 
-            cornerList.append(corner)
-
-        return cornerList
+        return corner
 
 
 
 
     def pixel_size(self):
 
-        sizeList = []
-        for i in range(len(self.barracudaObject[0])):
+        v = self.cubeObj[2]
+        size = v[1]
 
-            v = self.barracudaObject[2][i]
-            size = v[1]
-
-            sizeList.append(size)
-
-        return sizeList
+        return size
 
 
     def number_of_bands(self):
 
-        bandList = []
-        for i in range(len(self.barracudaObject[0])):
 
-            bands = self.barracudaObject[0][i].RasterCount
+        bands = self.cubeObj[0].RasterCount
 
-            bandList.append(bands)
-
-        return bandList
+        return bands
 
 
     def extract_time(self):
 
-        return self.barracudaObject[3]
+        return self.cubeObj[3]
 
     def get_raster_dimensions(self):
 
-        dimList = []
-        for i in range(len(self.barracudaObject[0])):
+        xDim = self.cubeObj[0].RasterXSize
+        yDim = self.cubeObj[0].RasterYSize
 
-            xDim = self.barracudaObject[0][i].RasterXSize
-            yDim = self.barracudaObject[0][i].RasterYSize
+        dims = tuple([xDim, yDim])
 
-            tempTup = tuple([xDim, yDim])
-            dimList.append(tempTup)
-
-        return dimList
+        return dims
 
 
     def get_data_range(self):
 
-        rangeList = []
-        for i in range(len(self.barracudaObject[0])):
+        band = (self.cubeObj[0].GetRasterBand(1))
+        max = band.GetMaximum()
+        min = band.GetMinimum()
 
-            band = (self.barracudaObject[0][i].GetRasterBand(1))
-            max = band.GetMaximum()
-            min = band.GetMinimum()
+        range = tuple([min, max])
 
-            tempTup = tuple([min, max])
-            rangeList.append(tempTup)
-
-        return rangeList
+        return range
 
     def get_nodata_value(self):
 
-        nodatList = []
+        band = (self.cubeObj[0].GetRasterBand(1))
+        noDat = band.GetNoDataValue()
 
-        for i in range(len(self.barracudaObject[0])):
-
-            band = (self.barracudaObject[0][i].GetRasterBand(1))
-            nodat = band.GetNoDataValue()
-
-            nodatList.append(nodat)
-
-        return nodatList
+        return noDat
 
 
 
     def get_bands(self, min=1, max=2, rasters=None):
 
-        outList = []
-
         if rasters==None:
             rasters = [0]
 
-        for i in range(len(rasters)):
-            tempMat = []
-            obj = self.barracudaObject[0][rasters[i]]
+        obj = self.cubeObj[0]
+        tempMat = []
+        for j in range(max-min+1):
 
-            for j in range(max-min+1):
+            band = obj.GetRasterBand(j+1).ReadAsArray()
+            tempMat.append(band)
 
-                band = obj.GetRasterBand(j+1).ReadAsArray()
-                tempMat.append(band)
-                #print(j)
+        tempMat = np.stack(tempMat, axis=2)
 
-            outMat = np.stack(tempMat, axis=2)
-            outList.append(outMat)
-
-        return outList
+        return tempMat
 
 
     def get_latitude(self):
 
-        outList = []
+        # pixel size
+        ysize = -self.pixel_size()
 
-        for i in range(len(self.barracudaObject[0])):
+        # dimensions
+        height = self.get_raster_dimensions()[1]
 
-            # pixel size
-            ysize = -self.pixel_size()[i]
+        # upper left corner
+        y = self.upper_left_corner()[0]
 
-            # dimensions
-            height = self.get_raster_dimensions()[i][1]
+        # dimensions from 0 to max dims of dataset
+        my=np.arange(start=0, stop=height)
 
-            # upper left corner
-            y = self.upper_left_corner()[i][0]
+        # get lats
+        latVec = np.multiply(my, ysize) + y # latitude vector
 
-            # dimensions from 0 to max dims of dataset
-            my=np.arange(start=0, stop=height)
+        return latVec
 
-            # get lats
-            latVec = np.multiply(my, ysize) + y # latitude vector
-
-            outList.append(latVec)
-
-        return outList
 
 
     def get_longitude(self):
 
-        outList = []
+        # pixel size
+        xsize = self.pixel_size()
 
-        for i in range(len(self.barracudaObject[0])):
+        # dimensions
+        width = self.get_raster_dimensions()[0]
 
-            # pixel size
-            xsize = self.pixel_size()[i]
+        # upper left corner
+        x = self.upper_left_corner()[1]
 
-            # dimensions
-            width = self.get_raster_dimensions()[i][0]
+        # dimensions from 0 to max dims of dataset
+        mx=np.arange(start=0, stop=width)
 
-            # upper left corner
-            x = self.upper_left_corner()[i][1]
+        # get lats
+        longVec = np.multiply(mx, xsize) + x # latitude vector
 
-            # dimensions from 0 to max dims of dataset
-            mx=np.arange(start=0, stop=width)
-
-            # get lats
-            longVec = np.multiply(mx, xsize) + x # latitude vector
-
-            outList.append(longVec)
-
-        return outList
+        return longVec
 
 
 
     def get_raster_data(self):
 
-        outList = []
+        obj = self.cubeObj[0]
+        tempMat = []
+        for j in range(self.number_of_bands()):
 
-        for i in range(len(self.barracudaObject[0])):
-            tempMat = []
-            obj = self.barracudaObject[0][i]
+            band = obj.GetRasterBand(j+1).ReadAsArray()
+            tempMat.append(band)
 
-            for j in range(self.number_of_bands()[i]):
+        outMat = np.stack(tempMat, axis=0)
 
-                band = obj.GetRasterBand(j+1).ReadAsArray()
-                tempMat.append(band)
-                #print(j)
-            outMat = np.stack(tempMat, axis=2)
-            outList.append(outMat)
-
-        return outList
+        return outMat
 
 
 
     def change_time(self, start, stop, interval):
 
-        for i in range(len(self.barracudaObject[0])):
+        if isinstance(start, int) == True:
+            start = np.repeat(start, len(self.cubeObj[0]))
+        if isinstance(stop, int) == True:
+            stop = np.repeat(stop, len(self.cubeObj[0]))
+        if isinstance(interval, int) == True:
+            interval = np.repeat(interval, len(self.cubeObj[0]))
 
-            if isinstance(start, int) == True:
-                start = np.repeat(start, len(self.barracudaObject[0]))
-            if isinstance(stop, int) == True:
-                stop = np.repeat(stop, len(self.barracudaObject[0]))
-            if isinstance(interval, int) == True:
-                interval = np.repeat(interval, len(self.barracudaObject[0]))
+        times = np.arange(start, stop, interval)
 
-            times = np.arange(start[i], stop[i], interval[i])
+        if len(times) == self.number_of_bands():
 
-            if len(times) == self.number_of_bands()[i]:
+            self.cubeObj[3] = times
 
-                self.barracudaObject[3][i] = times
+        else:
 
-            else:
-
-                raise ValueError('length of time array does not equal the number of bands in the data set!')
-                quit() # exit program and display message when no file names provided
+            raise ValueError('length of time array does not equal the number of bands in the data set!')
+            quit() # exit program and display message when no file names provided
 
 
 
