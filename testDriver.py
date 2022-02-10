@@ -22,24 +22,41 @@ ds = read_data(data)
 newObj = raster_align(data=ds)
 trimmed = raster_trim(newObj)
 
-print([ds.extract_original_data()[0].GetRasterBand(1), ds.extract_original_data()[0].GetRasterBand(2)])
+dataList = []
 
-#vrt = gdal.BuildVRT("", ds.extract_original_data(), separate=True)
+for i in range(len(trimmed.extract_original_data())):
+    for j in range(trimmed.number_of_bands()[i]):
 
-vrt = trimmed.extract_original_data()[0]
+        dataList.append(gdal.BuildVRT("", trimmed.extract_original_data()[i], bandList = [j+1]))
+
+bdata = gdal.BuildVRT("", dataList, separate=True)
+
+x = file_object([bdata])
+print(x.get_latitude())
+
+
+
+
+
+#rast = trimmed.get_raster_data()[0]
+
+# toAdd = trimmed.extract_original_data()[0]
 #
+# toAdd.GetVirtualMemArray()
+
+#virtArray = toAdd.GetRasterBand(1).GetVirtualMemArray()
+
+# Orig = trimmed.extract_original_data()[0]
 #
+# Orig.AddBand()
 #
-vrt.AddBand(gdal.GDT_Float32, ds.extract_original_data()[0].GetRasterBand(2))
+# #print()
+#
+# Orig.GetRasterBand(102).WriteArray(toAdd.GetRasterBand(1).ReadAsArray())
+
+#x = file_object(Orig)
 
 
-x = file_object([vrt])
-
-dsb = x.number_of_bands()
-print(dsb)
-
-dsb = ds.number_of_bands()
-print(dsb)
 
 
 
