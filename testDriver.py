@@ -24,13 +24,13 @@ trimmed = raster_trim(newObj)
 
 print([ds.extract_original_data()[0].GetRasterBand(1), ds.extract_original_data()[0].GetRasterBand(2)])
 
-vrt = gdal.BuildVRT("", ds.extract_original_data(), separate=True)
+#vrt = gdal.BuildVRT("", ds.extract_original_data(), separate=True)
 
-#vrt = trimmed.extract_original_data()[0]
+vrt = trimmed.extract_original_data()[0]
 #
 #
 #
-# vrt.AddBand(gdal.GDT_Float32)
+vrt.AddBand(gdal.GDT_Float32, ds.extract_original_data()[0].GetRasterBand(2))
 
 
 x = file_object([vrt])
