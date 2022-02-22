@@ -14,57 +14,30 @@ path1 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_di
 path2 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_10km.tif"
 #path3 = "/Users/pburnham/Documents/geospatialData/dayl_1981_rescaled.nc4"
 
-data = [path1, path2]
+data = [path2, path2]
 
 ds = read_data(data)
 
 ########################################################################################################################
 
+
+
 newObj = raster_align(data=ds)
 trimmed = raster_trim(newObj)
 
-ds = make_cube(data = trimmed, variables=["population"], cubePerVar=False)
+ds = make_cube(data = trimmed, variables=["population"], cubePerVar=False, fileName = "test.nc4")
 
-print(ds.get_latitude())
+print(ds)
 
+#print(ds.number_of_bands())
 
-
-# dataList = []
+# print(ds.get_nodata_value())
 #
-# for i in range(len(trimmed.extract_original_data())):
-#     for j in range(trimmed.number_of_bands()[i]):
+# gdl = ds.extract_original_data()
 #
-#         dataList.append(gdal.BuildVRT("", trimmed.extract_original_data()[i], bandList = [j+1]))
+# print(gdl)
 #
-# bdata = gdal.BuildVRT("", dataList, separate=True)
-#
-# x = file_object([bdata])
-# print(x.get_latitude())
-
-
-
-
-
-#rast = trimmed.get_raster_data()[0]
-
-# toAdd = trimmed.extract_original_data()[0]
-#
-# toAdd.GetVirtualMemArray()
-
-#virtArray = toAdd.GetRasterBand(1).GetVirtualMemArray()
-
-# Orig = trimmed.extract_original_data()[0]
-#
-# Orig.AddBand()
-#
-# #print()
-#
-# Orig.GetRasterBand(102).WriteArray(toAdd.GetRasterBand(1).ReadAsArray())
-
-#x = file_object(Orig)
-
-
-
+# gdl.GetRasterBand(1).ReadAsArray()
 
 
 

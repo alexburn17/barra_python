@@ -1,0 +1,33 @@
+import numpy as np
+import netCDF4 as nc
+
+def write_netcdf(cube, dataset, fileName):
+
+    ds = nc.Dataset(fileName, 'w', format='NETCDF4')
+
+    # inmtialize vars by creating dimensions
+    time = ds.createDimension('time', len(cube.extract_time())) # no time var in this case
+    lat = ds.createDimension('lat', cube.get_raster_dimensions()[1])
+    lon = ds.createDimension('lon', cube.get_raster_dimensions()[0])
+
+    # create variables in the data set
+    times = ds.createVariable('time', 'f4', ('time',))
+    lats = ds.createVariable('lat', 'f4', ('lat',))
+    lons = ds.createVariable('lon', 'f4', ('lon',))
+    value = ds.createVariable('value', 'f4', ('time', 'lat', 'lon',))
+    value.units = 'My Units'
+
+    # create the main variables
+    ds.variables['value'][0:dataset.shape[2]] = dataset
+    ds.variables['lat'][:] = cube.get_latitude()
+    ds.variables['lon'][:] = cube.get_longitude()
+    ds.variables['time'][:] = cube.extract_time()
+
+    return ds
+
+    ds.close()
+
+
+
+
+
