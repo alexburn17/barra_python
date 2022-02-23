@@ -215,34 +215,74 @@ import netCDF4 as nc
 
 class cube(object):
 
-    def __init__(self, dataList):
-
-        # Initialize an emty storage matrix
-        objMat = [None] * 4
-
-        # main data set opened in gdal
-        objMat[0] = dataList
-
-        # get projection data
-        objMat[1] = osr.SpatialReference(wkt=objMat[0].GetProjection())
-
-        # extract geo transform from gdal object
-        objMat[2]=objMat[0].GetGeoTransform()
-
-        # set time vector
-        max = objMat[0].RasterCount
-        min = 0
-
-        objMat[3] = np.arange(min, max, 1)
+    def __init__(self, inputCube):
 
 
         # save as barracuda object
-        self.cubeObj = objMat
+        self.cubeObj = inputCube
 
 
-    # returns a list of gdal or netcdf4 objects
+    # returns a netcdf4 object
     def extract_original_data(self):
 
-        return self.cubeObj[0]
+        return self.cubeObj
+
+#     def extract_epsg_code(self):
+
+    def extract_units(self):
+
+        out = self.cubeObj.variables['lon'].units
+
+        return out
 
 
+    def number_of_bands(self):
+
+        out = self.cubeObj.variables["time"].shape[0]
+
+        return out
+
+    def extract_time(self):
+
+        out = self.cubeObj.variables["time"][:]
+
+        return out
+
+    def get_raster_dimensions(self):
+
+        y = len(self.cubeObj.variables["lat"][:])
+        x = len(self.cubeObj.variables["lon"][:])
+
+        out = [x, y]
+        return out
+
+    def get_latitude(self):
+
+        out = self.cubeObj.variables["lat"][:]
+
+        return out
+
+    def get_longitude(self):
+
+        out = self.cubeObj.variables["lon"][:]
+
+        return out
+
+    def get_raster_data(self):
+
+        out = self.cubeObj.variables["value"][:]
+
+        return out
+
+    def upper_left_corner(self):
+
+        y = self.get_longitude()[0]
+        x = self.get_latitude()[0]
+
+        out = [x,y]
+
+        return out
+
+#     def pixel_size(self):
+#
+#     def get_nodata_value(self):

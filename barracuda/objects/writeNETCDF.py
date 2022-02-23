@@ -14,11 +14,13 @@ def write_netcdf(cube, dataset, fileName):
     times = ds.createVariable('time', 'f4', ('time',))
     lats = ds.createVariable('lat', 'f4', ('lat',))
     lons = ds.createVariable('lon', 'f4', ('lon',))
-    value = ds.createVariable('value', 'f4', ('time', 'lat', 'lon',))
-    value.units = 'My Units'
+    value = ds.createVariable('value', 'f4', ('lat', 'lon', 'time',))
+    #value.units = 'My Units'
+    lons.units = "degrees"
+    lats.units = "degrees"
 
     # create the main variables
-    ds.variables['value'][0:dataset.shape[2]] = dataset
+    ds.variables['value'][:] = dataset
     ds.variables['lat'][:] = cube.get_latitude()
     ds.variables['lon'][:] = cube.get_longitude()
     ds.variables['time'][:] = cube.extract_time()

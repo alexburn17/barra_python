@@ -3,6 +3,7 @@ import netCDF4 as nc
 from osgeo import gdal
 from barracuda.objects.cubeMeta import cube_meta
 from barracuda.objects.writeNETCDF import write_netcdf
+from barracuda.objects.cubeObject import cube
 
 
 def make_cube(data = None, variables = None, cubePerVar=False, writeCube=False, fileName = None):
@@ -14,16 +15,16 @@ def make_cube(data = None, variables = None, cubePerVar=False, writeCube=False, 
 
         for i in range(len(data.extract_original_data())):
 
-            obj = data.extract_original_data()[i] # grab the ith object
+            tempArray = data.get_raster_data()[i]
+            obj = data.extract_original_data()[i]
+            tempMat.append(tempArray)
 
             for j in range(data.number_of_bands()[i]):
                 # build vrt object
                 dataList.append(gdal.BuildVRT("", obj, bandList = [j+1]))
-                # extract data layer
-                band = obj.GetRasterBand(j+1).ReadAsArray()
-                tempMat.append(band)
 
-        outMat = np.stack(tempMat, axis=2)
+
+        outMat = np.dstack(tempMat)
 
         fullCube = gdal.BuildVRT("", dataList, separate=True)
 
@@ -31,6 +32,8 @@ def make_cube(data = None, variables = None, cubePerVar=False, writeCube=False, 
         gdalCube = cube_meta(fullCube)
 
         # make netcdf4 cube
-        cube = write_netcdf(cube=gdalCube, dataset=outMat, fileName=fileName)
+        preCube = write_netcdf(cube=gdalCube, dataset=outMat, fileName=fileName)
 
-        return cube
+        cubeObj = cube(preCube)
+
+        return cubeObj

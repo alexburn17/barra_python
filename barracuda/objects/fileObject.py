@@ -233,6 +233,7 @@ class file_object(object):
         outList = []
 
         for i in range(len(self.barracudaObject[0])):
+
             tempMat = []
             obj = self.barracudaObject[0][i]
 
@@ -240,7 +241,7 @@ class file_object(object):
 
                 band = obj.GetRasterBand(j+1).ReadAsArray()
                 tempMat.append(band)
-                #print(j)
+
             outMat = np.stack(tempMat, axis=2)
             outList.append(outMat)
 

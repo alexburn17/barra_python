@@ -25,11 +25,26 @@ ds = read_data(data)
 newObj = raster_align(data=ds)
 trimmed = raster_trim(newObj)
 
+#image = trimmed.get_raster_data()[0][:,:,0]
+
+#image = trimmed.extract_original_data()[1].GetRasterBand(1).ReadAsArray()
+
+#print(trimmed.upper_left_corner())
+#print(trimmed.get_longitude()[0])
+
 ds = make_cube(data = trimmed, variables=["population"], cubePerVar=False, fileName = "test.nc4")
 
-print(ds)
 
-#print(ds.number_of_bands())
+
+image = ds.get_raster_data()[:,:,0]
+
+from matplotlib import pyplot
+
+pyplot.imshow(image)
+
+pyplot.show()
+
+#print(ds.extract_units())
 
 # print(ds.get_nodata_value())
 #
@@ -38,21 +53,25 @@ print(ds)
 # print(gdl)
 #
 # gdl.GetRasterBand(1).ReadAsArray()
-
+#print(ds.get_longitude()[4])
 
 
 # gdl = ds.extract_original_data()
 # epsg = ds.extract_epsg_code()
 # unit = ds.extract_units()
-# corners = ds.upper_left_corner()
+#corners = ds.upper_left_corner()
+#print(corners)
 # size = ds.pixel_size()
 # bands = ds.number_of_bands()
 # ds.change_time(start = 0, stop = [101, 101], interval=1)
 # times = ds.extract_time()
-# dims = ds.get_raster_dimensions()
+#dims = ds.get_raster_dimensions()
 # ranges = ds.get_data_range()
 # nodat = ds.get_nodata_value()
-# #array = ds.get_raster_data()
+#array = ds.get_raster_data()
+
+
+
 # #arrays = ds.get_bands(min=1, max=2, rasters = [0])
 # lat = ds.get_latitude()
 # long = ds.get_longitude()
