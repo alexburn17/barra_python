@@ -12,41 +12,46 @@ import numpy as np
 #paths to tif files
 path1 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_1km.tif"
 path2 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_10km.tif"
-#path3 = "/Users/pburnham/Documents/geospatialData/dayl_1981_rescaled.nc4"
 
+# make list of files
 data = [path2, path2]
 
+# read data from list of files
 ds = read_data(data)
 
 ########################################################################################################################
 
-
-
+# trim and aling file object
 newObj = raster_align(data=ds)
 trimmed = raster_trim(newObj)
 
-#image = trimmed.get_raster_data()[0][:,:,0]
-
-#image = trimmed.extract_original_data()[1].GetRasterBand(1).ReadAsArray()
-
-#print(trimmed.upper_left_corner())
-#print(trimmed.get_longitude()[0])
-
-ds = make_cube(data = trimmed, variables=["population"], cubePerVar=False, fileName = "test.nc4")
+# make into a data cube
+ds = make_cube(data = trimmed, fileName = "test.nc4")
 
 
 
-image = ds.get_raster_data()[:,:,0]
 
-from matplotlib import pyplot
+#print(ds.extract_epsg_code())
+#print(ds.get_nodata_value())
 
-pyplot.imshow(image)
 
-pyplot.show()
+
+
+
+
+
+
+
+
+
+
+
+#print(ds.extract_original_data())
+
+#print(ds.pixel_size())
+
 
 #print(ds.extract_units())
-
-# print(ds.get_nodata_value())
 #
 # gdl = ds.extract_original_data()
 #

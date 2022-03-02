@@ -18,12 +18,22 @@ def write_netcdf(cube, dataset, fileName):
     #value.units = 'My Units'
     lons.units = "degrees"
     lats.units = "degrees"
+    value.code =  cube.extract_epsg_code()
+    value.missing = cube.get_nodata_value()
 
     # create the main variables
     ds.variables['value'][:] = dataset
     ds.variables['lat'][:] = cube.get_latitude()
     ds.variables['lon'][:] = cube.get_longitude()
     ds.variables['time'][:] = cube.extract_time()
+
+    crs = ds.createVariable('spatial_ref', 'i4')
+    crs.spatial_ref = cube.extract_original_data().GetProjection()
+
+
+
+
+
 
     return ds
 
