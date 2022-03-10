@@ -6,7 +6,7 @@ from barracuda.objects.writeNETCDF import write_netcdf
 from barracuda.objects.cubeObject import cube
 from itertools import accumulate
 
-def make_cube(data = None, fileName = None, organizeFiles = "stack"):
+def make_cube(data = None, fileName = None, organizeFiles=None, varNames=None):
 
     # merge gdal datasets to one interum gdal cube
     dataList = []
@@ -26,34 +26,43 @@ def make_cube(data = None, fileName = None, organizeFiles = "stack"):
             # build vrt object
             dataList.append(gdal.BuildVRT("", obj, bandList = [j+1]))
 
-    # split meta data cube by number of bands
+    # split meta data cube and data by number of bands
     metaDataSplit = split_list(input = dataList, index = numBands)
-
-    # split data cube by number of bands
     dataSplit = split_list(input = tempMat, index = numBands)
 
-
+    # if files are one variable to stack
     if organizeFiles == "stack":
 
-        # stack data arrays
-        outMat = np.dstack(tempMat)
+        outMat = np.dstack(dataSplit[0]) # stack data arrays
+        fullCube = gdal.BuildVRT("", dataList, separate=True) # make a virtual cube for vrt layers
+        gdalCube = cube_meta(fullCube) # make gdal cube to query data and metadata
+        preCube = write_netcdf(cube=gdalCube, dataset=outMat, fileName=fileName, organizeFiles = "stack") # make netcdf4 cube
+        cubeObj = cube(preCube) # make a cube object
 
-        # make a virtual cube for vrt layers
-        fullCube = gdal.BuildVRT("", dataList, separate=True)
+    # if files are each one variable
+    if organizeFiles == "filestovar":
 
-        # make gdal cube to query data and metadata
-        gdalCube = cube_meta(fullCube)
+        # merge data and metadata
+        metaDataMerge = merge_layers(metaDataSplit, raster=True)
+        dataMerge = merge_layers(dataSplit, raster=False)
 
-        # make netcdf4 cube
-        preCube = write_netcdf(cube=gdalCube, dataset=outMat, fileName=fileName)
+        # take each vrt object and make cube meta object
+        gdalCube = []
+        for i in range(len(metaDataMerge)):
+            gdalCube.append(cube_meta(metaDataMerge[i]))
 
-        # make a cube object
-        cubeObj = cube(preCube)
+
+        preCube = write_netcdf(cube=gdalCube[0], dataset=dataMerge, fileName=fileName, organizeFiles = "filestovar", vars=varNames) # make netcdf4 cube
+
+
+
+        cubeObj = preCube
+
 
     return cubeObj
 
 
-
+#################################################
 # helper function to split list by band numbers
 def split_list(input, index):
 
@@ -62,7 +71,28 @@ def split_list(input, index):
         accumulate(index), index)]
 
     return out
+#################################################
 
 
 
+#################################################
+def merge_layers(data, raster=False):
 
+    subCubeList = []
+
+
+    for i in range(len(data)):
+
+        if raster == False:
+
+            subCube = np.dstack(data[0][i])
+            subCube = np.moveaxis(subCube, 2, 0)
+
+        if raster == True:
+
+            subCube = gdal.BuildVRT("", data[i], separate=True)
+
+        subCubeList.append(subCube)
+
+    return subCubeList
+#################################################

@@ -26,15 +26,7 @@ newObj = raster_align(data=ds)
 trimmed = raster_trim(newObj)
 
 # make into a data cube
-ds = make_cube(data = trimmed, fileName = "test.nc4")
-
-
-
-
-#print(ds.extract_epsg_code())
-#print(ds.get_nodata_value())
-
-
+ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "stack", varNames = ["SpA","SpB"])
 
 
 
