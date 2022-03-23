@@ -1,17 +1,18 @@
 import numpy as np
 import netCDF4 as nc
 
-def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None):
+def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None):
+
 
     ds = nc.Dataset(fileName, 'w', format='NETCDF4')
 
     # inmtialize vars by creating dimensions
-    time = ds.createDimension('time', cube.number_of_bands()) # no time var in this case
+    time = ds.createDimension('time', len(timeObj)) # no time var in this case
     lat = ds.createDimension('lat', cube.get_raster_dimensions()[1])
     lon = ds.createDimension('lon', cube.get_raster_dimensions()[0])
 
     # create variables in the data set
-    times = ds.createVariable('time', 'f4', ('time',))
+    times = ds.createVariable('time', 'S1', ('time',))
     lats = ds.createVariable('lat', 'f4', ('lat',))
     lons = ds.createVariable('lon', 'f4', ('lon',))
 
@@ -39,6 +40,7 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None):
             value.missing = cube.get_nodata_value()
 
             ds.variables[vars[i]][:] = dataset[i]
+            ds.variables['time'][:] = timeObj
     ############################################################################################
 
 
@@ -52,7 +54,7 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None):
 
         # create the main variables
         ds.variables['value'][:] = dataset
-        ds.variables['time'][:] = cube.extract_time()
+        ds.variables['time'][:] = timeObj #.to_numpy()
     ############################################################################################
 
     return ds
