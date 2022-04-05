@@ -12,7 +12,7 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None
     lon = ds.createDimension('lon', cube.get_raster_dimensions()[0])
 
     # create variables in the data set
-    times = ds.createVariable('time', 'S1', ('time',))
+    time = ds.createVariable('time', 'float64', ('time',))
     lats = ds.createVariable('lat', 'f4', ('lat',))
     lons = ds.createVariable('lon', 'f4', ('lon',))
 
@@ -20,6 +20,7 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None
     #value.units = 'My Units'
     lons.units = "degrees"
     lats.units = "degrees"
+    time.units = "seconds since " + str(timeObj[0])
 
     ds.variables['lat'][:] = cube.get_latitude()
     ds.variables['lon'][:] = cube.get_longitude()
@@ -40,7 +41,9 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None
             value.missing = cube.get_nodata_value()
 
             ds.variables[vars[i]][:] = dataset[i]
-            ds.variables['time'][:] = timeObj
+
+        timeObj = nc.date2num(timeObj, time.units)
+        ds.variables['time'][:] = timeObj
     ############################################################################################
 
 
@@ -54,6 +57,9 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None
 
         # create the main variables
         ds.variables['value'][:] = dataset
+
+
+        timeObj = nc.date2num(timeObj, time.units)
         ds.variables['time'][:] = timeObj #.to_numpy()
     ############################################################################################
 

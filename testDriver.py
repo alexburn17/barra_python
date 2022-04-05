@@ -3,6 +3,7 @@ from barracuda.scale.rasterAlign import raster_align
 from barracuda.scale.rasterTrim import raster_trim
 from barracuda.objects.fileObject import file_object
 from barracuda.operations.makeCube import make_cube
+from barracuda.operations.time import cube_time, return_time
 from osgeo import gdal
 import numpy as np
 from datetime import datetime, timedelta
@@ -28,44 +29,18 @@ newObj = raster_align(data=ds)
 trimmed = raster_trim(newObj)
 
 
-
-
-# helper functions
-########################################################################################################################
-def cube_time(start=None, length=None, resolution=None):
-
-    if resolution == "year":
-
-        dates = pd.date_range(start, periods=length, freq="Y").astype(str)
-        #dates = nc.chartostring(dates)
-
-    if resolution == "month":
-
-        dates = pd.date_range(start, periods=length, freq="M").tolist()
-
-    if resolution == "day":
-
-        dates = pd.date_range(start, periods=length, freq="D").tolist()
-
-    return dates
-########################################################################################################################
-
-
-
 # create time object
-yearObj = cube_time(start="2000", length=202, resolution="year")
+yearObj = cube_time(start="2000", length=101, scale = "year")
 
-print(type(yearObj[0]))
 
 # make into a data cube
-ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "stack", varNames = ["SpA","SpB"], timeObj = yearObj)
+ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestovar", varNames = ["SpA","SpB"], timeObj = yearObj)
 
-x = ds.extract_original_data()
+print(ds.get_raster_data())
 
-print(x.variables["time"][:])#[...].tobytes().decode())
-
-
-
+# option to parse data by var
+# fix value issue with other methods
+# update API docs
 
 
 

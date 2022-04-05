@@ -6,6 +6,7 @@ from barracuda.objects.writeNETCDF import write_netcdf
 from barracuda.objects.cubeObject import cube
 from itertools import accumulate
 
+
 def make_cube(data = None, fileName = None, organizeFiles=None, varNames=None, timeObj=None):
 
     # merge gdal datasets to one interum gdal cube
@@ -37,7 +38,9 @@ def make_cube(data = None, fileName = None, organizeFiles=None, varNames=None, t
         fullCube = gdal.BuildVRT("", dataList, separate=True) # make a virtual cube for vrt layers
         gdalCube = cube_meta(fullCube) # make gdal cube to query data and metadata
         preCube = write_netcdf(cube=gdalCube, dataset=outMat, fileName=fileName, organizeFiles = "stack", timeObj = timeObj) # make netcdf4 cube
-        cubeObj = cube(preCube) # make a cube object
+        cubeObj = cube(preCube, fileStruc = "stack", names=varNames) # make a cube object
+
+
 
     # if files are each one variable
     if organizeFiles == "filestovar":
@@ -51,13 +54,9 @@ def make_cube(data = None, fileName = None, organizeFiles=None, varNames=None, t
         for i in range(len(metaDataMerge)):
             gdalCube.append(cube_meta(metaDataMerge[i]))
 
-
         preCube = write_netcdf(cube=gdalCube[0], dataset=dataMerge, fileName=fileName, organizeFiles = "filestovar", vars=varNames, timeObj = timeObj) # make netcdf4 cube
 
-
-
-        cubeObj = preCube
-
+        cubeObj = cube(preCube, fileStruc = "filestovar", names=varNames)
 
     return cubeObj
 
