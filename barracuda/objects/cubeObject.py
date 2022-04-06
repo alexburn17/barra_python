@@ -8,12 +8,17 @@ from barracuda.operations.time import cube_time, return_time
 
 class cube(object):
 
-    def __init__(self, inputCube, fileStruc, names):
+    def __init__(self, inputCube, fileStruc, names=None):
 
         # save as barracuda object
         self.cubeObj = inputCube
         self.fileStruc = fileStruc
         self.names = names
+
+        if self.fileStruc == "filestovar":
+            self.ind = self.names[0]
+        else:
+            self.ind = "value"
 
     def extract_original_data(self):
         return self.cubeObj
@@ -26,7 +31,7 @@ class cube(object):
         out = self.cubeObj.variables["time"].shape[0]
         return out
 
-    def extract_time(self, resolution):
+    def extract_time(self, resolution="day"):
         out = self.cubeObj.variables["time"]
         out = return_time(out, resolution=resolution)
         return out
@@ -57,17 +62,17 @@ class cube(object):
         return pixel_size
 
     def get_nodata_value(self):
-        out = self.cubeObj.variables["value"].missing
+        out = self.cubeObj.variables[self.ind].missing
         return out
 
     def extract_epsg_code(self):
-        out = self.cubeObj.variables["value"].code
+        out = self.cubeObj.variables[self.ind].code
         return out
 
-    def get_raster_data(self):
+    def get_raster_data(self, variables=None):
 
         if self.fileStruc == "stack":
-            out = self.cubeObj.variables["value"][:]
+            out = self.cubeObj.variables[self.ind][:]
 
         if self.fileStruc == "filestovar":
 
@@ -77,5 +82,10 @@ class cube(object):
                 outList.append(self.cubeObj.variables[self.names[i]][:])
 
             out = dict(zip(self.names, outList))
+
+            if variables == None:
+                out = out
+            else:
+                out = {key: out[key] for key in variables}
 
         return out

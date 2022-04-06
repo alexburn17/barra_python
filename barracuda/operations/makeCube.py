@@ -38,7 +38,7 @@ def make_cube(data = None, fileName = None, organizeFiles=None, varNames=None, t
         fullCube = gdal.BuildVRT("", dataList, separate=True) # make a virtual cube for vrt layers
         gdalCube = cube_meta(fullCube) # make gdal cube to query data and metadata
         preCube = write_netcdf(cube=gdalCube, dataset=outMat, fileName=fileName, organizeFiles = "stack", timeObj = timeObj) # make netcdf4 cube
-        cubeObj = cube(preCube, fileStruc = "stack", names=varNames) # make a cube object
+        cubeObj = cube(preCube, fileStruc = "stack") # make a cube object
 
 
 

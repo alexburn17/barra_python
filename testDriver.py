@@ -30,16 +30,12 @@ trimmed = raster_trim(newObj)
 
 
 # create time object
-yearObj = cube_time(start="2000", length=101, scale = "year")
-
+yearObj = cube_time(start="2000", length=202, scale = "year")
 
 # make into a data cube
-ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestovar", varNames = ["SpA","SpB"], timeObj = yearObj)
+ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "stack", varNames = ["SpA","SpB"], timeObj = yearObj)
 
-print(ds.get_raster_data())
 
-# option to parse data by var
-# fix value issue with other methods
 # update API docs
 
 
