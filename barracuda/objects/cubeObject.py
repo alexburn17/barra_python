@@ -8,12 +8,13 @@ from barracuda.operations.time import cube_time, return_time
 
 class cube(object):
 
-    def __init__(self, inputCube, fileStruc, names=None):
+    def __init__(self, inputCube, fileStruc, timeObj, names=None):
 
         # save as barracuda object
         self.cubeObj = inputCube
         self.fileStruc = fileStruc
         self.names = names
+        self.timeObj = timeObj
 
         if self.fileStruc == "filestovar":
             self.ind = self.names[0]
@@ -32,8 +33,16 @@ class cube(object):
         return out
 
     def extract_time(self, resolution="day"):
-        out = self.cubeObj.variables["time"]
-        out = return_time(out, resolution=resolution)
+
+        if self.timeObj == None:
+
+            out = self.cubeObj.variables["time"][:]
+
+        else:
+
+            out = self.cubeObj.variables["time"]
+            out = return_time(out, resolution=resolution)
+
         return out
 
     def get_raster_dimensions(self):

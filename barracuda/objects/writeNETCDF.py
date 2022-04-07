@@ -3,6 +3,11 @@ import netCDF4 as nc
 
 def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None):
 
+    if timeObj == None:
+        timeObj = np.arange(dataset.shape[2])
+        noTime = True
+    else:
+        noTime = False
 
     ds = nc.Dataset(fileName, 'w', format='NETCDF4')
 
@@ -42,8 +47,12 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None
 
             ds.variables[vars[i]][:] = dataset[i]
 
-        timeObj = nc.date2num(timeObj, time.units)
-        ds.variables['time'][:] = timeObj
+        if noTime == True:
+            ds.variables['time'][:] = timeObj
+        else:
+
+            timeObj = nc.date2num(timeObj, time.units)
+            ds.variables['time'][:] = timeObj
     ############################################################################################
 
 
@@ -58,9 +67,11 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None
         # create the main variables
         ds.variables['value'][:] = dataset
 
-
-        timeObj = nc.date2num(timeObj, time.units)
-        ds.variables['time'][:] = timeObj #.to_numpy()
+        if noTime == True:
+            ds.variables['time'][:] = timeObj
+        else:
+            timeObj = nc.date2num(timeObj, time.units)
+            ds.variables['time'][:] = timeObj #.to_numpy()
     ############################################################################################
 
     return ds

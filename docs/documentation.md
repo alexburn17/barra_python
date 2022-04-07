@@ -54,18 +54,12 @@ dataArray = ds.get_raster_data()
 * `extract_units()`	- extracts units of spatial grid	
 * `upper_left_corner()`	- Extracts lat and long coords of the upper left corner	
 * `number_of_bands()` - Extracts the number of bands		
-* `change_time(start, stop, interval)` - Changes the time values associated with bands
-	* start = (int or list)	of starting time/date/year 
-	* start = (int or list)	of ending time/date/year
-	* interval = (numeric) interval between times
-* `extract_time()` - extracts time values (default = 0-N)		
+* `extract_time(resolution)` - extracts time values
+	* resolution = resolution of extracted time as a character string ("year", "month", "day")  			
 * `get_raster_dimensions()` - Extracts raster x and y dimensions				
 * `get_nodata_value()` - returns no data values		
-* `get_raster_data()` - get full raster data set as numpy array		
-* `get_bands(min=1, max=2, rasters = [0])` get subset of raster data as numpy array
-	* min = (int >= 1) first raster band to extract
-	* max = (int <= number of bands) last raster band to extract
-	* rasters = (list) list of rasters (0-number of rasters) to pull from	 
+* `get_raster_data(variables)` - get full raster data set as numpy array or dictionary of numpy arrays for each variable if object was created with the "filestovar" option.
+	* variables = selects variables to return if cube was created with the "filestovar" option. Takes a list of character string variable names. 				 
 * `get_latitude()` - get latitude values		
 * `get_longitude()` - get longitude values		
 
@@ -96,6 +90,24 @@ ds = read_data(data=rasterList)
 
 ```
 
+### `make_cube(data, outFile)`
+* **Functionality:** Writes input objects as a cd4 file to disk and returns a virtualized cube object. **Note: for larger datasets, the writing of the cube to disk may take a few minutes**
+* **Input:** data = file or cube object
+* **Output:** cube object
+* **Additional Arguments:**
+	* **outFile** = (char) name of outfile with prefered supported extension. 
+	* **organizeFiles** = how files are organized in cube (chr).
+		* "stack" stacks all files along the time dimension
+		* "filestovar" creates a higher dimensional cube where each cube is a different variable. 	
+	* **varNames** = a list of character strings that are the variable names for each file if the "filestovar" option is selected 
+	* **timeObj** = A time object created by `cube_time()` of the desired time length. If not specified, time defaults to integers 0 to length of cube stack.
+* Example function call:
+
+```python
+make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "stack", varNames = ["SpA","SpB"], timeObj = yearObj)
+``` 
+
+
 
 ### `raster_align(data=None, resolution=None, SRS=None, noneVal=None)`
 * **Functionality:** Sets input object to have same spatial reference system and resolution and alignment.
@@ -124,6 +136,21 @@ dsAligned = raster_align(data=fileObj, resolution=.08, SRS=4326, noneVal=-9999)
 
 ```python
 dsTrimmed = raster_trim(data=cubeObj)
+``` 
+
+
+### `cube_time(start, length, scale)`
+* **Functionality:** Creates a time object that is a vector of a desired lenghth of dates or times.
+* **Inputs:** 
+	* **start** = starting date (chr)
+	* **length** = length of desired time vector (int)
+	* **scale** = resolution of time vector (chr) options are: "year", "month", "day", "hour", "minute" or "second"
+* **Output:** file or cube object trimmed to greatest common bounding box
+* **Additional Arguments:** = None
+* Example function call:
+
+```python
+yearObj = cube_time(start="2000", length=202, scale = "year")
 ``` 
 
 
@@ -179,17 +206,6 @@ plot_data(data=cubeObj, type="heatMap", band=1, dataSet=0)
 dsMerged = merge_data(data=cubeObj)
 ``` 
 
-### `make_cube(data, outFile)`
-* **Functionality:** Writes input objects as a cd4 file to disk and returns a virtualized cube object. **Note: for larger datasets, the writing of the cube to disk may take a few minutes**
-* **Input:** data = file or cube object
-* **Output:** cube object
-* **Additional Arguments:**
-	* **outFile** = (char) name of outfile with prefered supported extension 
-* Example function call:
-
-```python
-make_cube(data=fileObj, outFile = "filename.cd4")
-``` 
 
 
 ## Example Workflow:

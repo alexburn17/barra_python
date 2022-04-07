@@ -4,8 +4,9 @@
     <list default="true" id="319165a6-1de4-4989-a66a-74fd26c148e4" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/barracuda/objects/cubeObject.py" beforeDir="false" afterPath="$PROJECT_DIR$/barracuda/objects/cubeObject.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/barracuda/objects/writeNETCDF.py" beforeDir="false" afterPath="$PROJECT_DIR$/barracuda/objects/writeNETCDF.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/barracuda/operations/makeCube.py" beforeDir="false" afterPath="$PROJECT_DIR$/barracuda/operations/makeCube.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/test.nc4" beforeDir="false" afterPath="$PROJECT_DIR$/test.nc4" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/documentation.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/documentation.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/testDriver.py" beforeDir="false" afterPath="$PROJECT_DIR$/testDriver.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
