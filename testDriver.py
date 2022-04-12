@@ -4,11 +4,13 @@ from barracuda.scale.rasterTrim import raster_trim
 from barracuda.objects.fileObject import file_object
 from barracuda.operations.makeCube import make_cube
 from barracuda.operations.time import cube_time, return_time
+from barracuda.operations.flexTime import flex_time
 from osgeo import gdal
 import numpy as np
 from datetime import datetime, timedelta
 import pandas as pd
 import netCDF4 as nc
+import xarray as xr
 
 # read in data set
 ########################################################################################################################
@@ -30,18 +32,20 @@ trimmed = raster_trim(newObj)
 
 
 # create time object
-yearObj = cube_time(start="2000", length=202, scale = "year")
+yearObj = cube_time(start="2000", length=101, scale = "day")
 
 # make into a data cube
-ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "stack", varNames = ["SpA","SpB"], timeObj = yearObj)  #timeObj = yearObj
+ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestovar", varNames = ["SpA","SpB"], timeObj = yearObj)  #timeObj = yearObj
 
-print(ds.extract_time())
+print(ds.get_raster_data())
 
-#x = ds.extract_original_data()
 
-#print(type(x.variables["time"][:]))
+x = flex_time(cube=ds)
+print(x)
 
-# update API docs
+
+
+
 
 
 

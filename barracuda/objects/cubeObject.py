@@ -4,6 +4,7 @@ import numpy as np
 import netCDF4 as nc
 import re
 from barracuda.operations.time import cube_time, return_time
+import xarray as xr
 
 
 class cube(object):
@@ -96,5 +97,10 @@ class cube(object):
                 out = out
             else:
                 out = {key: out[key] for key in variables}
+        # make loopable for multicar data sets# name vars too
+        outMat = xr.DataArray(data=out, dims=["lat", "lon", "time"], coords=dict(
+               lon=(["lon"], self.get_longitude()),
+               lat=(["lat"], self.get_latitude()),
+               time=self.extract_time()))
 
-        return out
+        return outMat
