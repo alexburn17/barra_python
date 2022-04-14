@@ -4,7 +4,7 @@ import netCDF4 as nc
 def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None):
 
     if timeObj == None:
-        timeObj = np.arange(dataset.shape[2])
+        timeObj = np.arange(dataset[0].shape[2])
         noTime = True
     else:
         noTime = False

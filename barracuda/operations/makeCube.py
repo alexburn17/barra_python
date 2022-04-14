@@ -5,9 +5,12 @@ from barracuda.objects.cubeMeta import cube_meta
 from barracuda.objects.writeNETCDF import write_netcdf
 from barracuda.objects.cubeObject import cube
 from itertools import accumulate
+import string
 
 # todo: pass timeObj down to netcdf maker for if state
 def make_cube(data = None, fileName = None, organizeFiles=None, varNames=None, timeObj=None):
+
+
 
     # merge gdal datasets to one interum gdal cube
     dataList = []
@@ -53,6 +56,10 @@ def make_cube(data = None, fileName = None, organizeFiles=None, varNames=None, t
         gdalCube = []
         for i in range(len(metaDataMerge)):
             gdalCube.append(cube_meta(metaDataMerge[i]))
+
+        # if no var names given generate letters A-Z
+        if varNames == None:
+            varNames = string.ascii_uppercase[0:len(gdalCube)]
 
         preCube = write_netcdf(cube=gdalCube[0], dataset=dataMerge, fileName=fileName, organizeFiles = "filestovar", vars=varNames, timeObj = timeObj) # make netcdf4 cube
 

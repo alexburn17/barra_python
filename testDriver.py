@@ -3,8 +3,9 @@ from barracuda.scale.rasterAlign import raster_align
 from barracuda.scale.rasterTrim import raster_trim
 from barracuda.objects.fileObject import file_object
 from barracuda.operations.makeCube import make_cube
-from barracuda.operations.time import cube_time, return_time
-from barracuda.operations.flexTime import flex_time
+from barracuda.operations.time import cube_time, return_time, scale_time
+import matplotlib.pyplot as plt
+
 from osgeo import gdal
 import numpy as np
 from datetime import datetime, timedelta
@@ -32,18 +33,25 @@ trimmed = raster_trim(newObj)
 
 
 # create time object
-yearObj = cube_time(start="2000", length=101, scale = "day")
+yearObj = cube_time(start="2000", length=101, scale = "month")
+
+
 
 # make into a data cube
-ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestovar", varNames = ["SpA","SpB"], timeObj = yearObj)  #timeObj = yearObj
+ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestovar", timeObj = yearObj,  varNames = ["SpA","SpB"])  #timeObj = yearObj  varNames = ["SpA","SpB"],
 
-print(ds.get_raster_data())
+#x=ds.get_raster_data() #variables="B"
 
 
-x = flex_time(cube=ds)
+x = scale_time(cube=ds, scale="year", method="mean")
+
 print(x)
 
+# subset spatialluy after a cube object is created
 
+
+plt.imshow(x[:,:,5])
+plt.show()
 
 
 

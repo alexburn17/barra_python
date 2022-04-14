@@ -84,23 +84,28 @@ class cube(object):
         if self.fileStruc == "stack":
             out = self.cubeObj.variables[self.ind][:]
 
+            outMat = xr.DataArray(data=out, dims=["lat", "lon", "time"], coords=dict(
+               lon=(["lon"], self.get_longitude()),
+               lat=(["lat"], self.get_latitude()),
+               time=self.extract_time()))
+
         if self.fileStruc == "filestovar":
 
             outList = []
 
             for i in range(len(self.names)):
-                outList.append(self.cubeObj.variables[self.names[i]][:])
+                outList.append(xr.DataArray(data=self.cubeObj.variables[self.names[i]][:], dims=["lat", "lon", "time"], coords=dict(
+                    lon=(["lon"], self.get_longitude()),
+                    lat=(["lat"], self.get_latitude()),
+                    time=self.extract_time())))
 
             out = dict(zip(self.names, outList))
 
+            # allow selecting of vars
             if variables == None:
-                out = out
+                outMat = out
             else:
-                out = {key: out[key] for key in variables}
-        # make loopable for multicar data sets# name vars too
-        outMat = xr.DataArray(data=out, dims=["lat", "lon", "time"], coords=dict(
-               lon=(["lon"], self.get_longitude()),
-               lat=(["lat"], self.get_latitude()),
-               time=self.extract_time()))
+                outMat = {key: out[key] for key in variables}
+
 
         return outMat

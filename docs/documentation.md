@@ -153,6 +153,21 @@ dsTrimmed = raster_trim(data=cubeObj)
 yearObj = cube_time(start="2000", length=202, scale = "year")
 ``` 
 
+### `scale_time(cube, scale, method)`
+* **Functionality:** Summarizes a cube by some method at a temporal scale of the user's choosing.
+* **Inputs:** 
+	* **cube** = a spacetime cube object
+	* **scale** = the temporal scale the cube is to be summarized upon ("day", "month", "year")
+	* **method** = the summary method options are: "mean", "max", "min", "median"
+* **Output:** a new cube object with rescaled time
+* **Additional Arguments:** = None
+* Example function call:
+
+```python
+st.scale_time(cube=ds, scale="month", method="max")
+``` 
+
+
 
 ### `cube_smasher(function = None, eq = None, fromFiles = False, **kwarg)`
 * **Functionality:** Takes cube objects, files or numpy arrays, scales and alinges them, then conducts mathmatical and functional opperations on them as specified.

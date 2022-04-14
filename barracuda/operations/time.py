@@ -1,5 +1,6 @@
 import pandas as pd
 import netCDF4 as nc
+import numpy as np
 
 
 ########################################################################################################################
@@ -50,5 +51,36 @@ def return_time(timeObject, resolution):
 
     return newList
 
+
+########################################################################################################################
+
+
+
+
+
+########################################################################################################################
+def scale_time(cube, scale, method):
+
+    format = cube.extract_time()
+
+    if "pandas.core.series" in str(type(format)):
+
+        dictArray = cube.get_raster_data()
+        ds = dictArray["SpA"]
+        ds = ds.where(ds != cube.get_nodata_value())
+
+        if scale == "month" and method == "mean":
+            x = ds.resample(time="1M").mean(skipna=False)
+        if scale == "year" and method == "mean":
+            x = ds.resample(time="1Y").mean(skipna=False)
+        if scale == "month" and method == "max":
+            x = ds.resample(time="1M").max(skipna=False)
+        if scale == "year" and method == "max":
+            x = ds.resample(time="1Y").max(skipna=False)
+
+    else:
+         print("Error! Time vector is not a date object. Add a date object to your cube and try again.")
+         quit() # exit program and display message when no file names provided
+    return x
 
 ########################################################################################################################
