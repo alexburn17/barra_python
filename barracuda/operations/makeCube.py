@@ -10,62 +10,89 @@ import string
 # todo: pass timeObj down to netcdf maker for if state
 def make_cube(data = None, fileName = None, organizeFiles=None, varNames=None, timeObj=None):
 
+    if "file_object" in str(type(data)):
 
 
-    # merge gdal datasets to one interum gdal cube
-    dataList = []
-    tempMat = []
-    numBands = []
+        # merge gdal datasets to one interum gdal cube
+        dataList = []
+        tempMat = []
+        numBands = []
+        time =  timeObj
 
-    for i in range(len(data.extract_original_data())):
+        for i in range(len(data.extract_original_data())):
 
-        tempArray = data.get_raster_data()[i]
-        obj = data.extract_original_data()[i]
-        bandNum = data.number_of_bands()[i]
+            tempArray = data.get_raster_data()[i]
+            obj = data.extract_original_data()[i]
+            bandNum = data.number_of_bands()[i]
 
-        tempMat.append(tempArray)
-        numBands.append(bandNum)
+            tempMat.append(tempArray)
+            numBands.append(bandNum)
 
-        for j in range(bandNum):
-            # build vrt object
-            dataList.append(gdal.BuildVRT("", obj, bandList = [j+1]))
+            for j in range(bandNum):
+                # build vrt object
+                dataList.append(gdal.BuildVRT("", obj, bandList = [j+1]))
 
-    # split meta data cube and data by number of bands
-    metaDataSplit = split_list(input = dataList, index = numBands)
-    dataSplit = split_list(input = tempMat, index = numBands)
+        # split meta data cube and data by number of bands
+        metaDataSplit = split_list(input = dataList, index = numBands)
+        dataSplit = split_list(input = tempMat, index = numBands)
 
-    # if files are one variable to stack
-    if organizeFiles == "stack":
+        # if files are one variable to stack
+        if organizeFiles == "stack":
 
-        outMat = np.dstack(dataSplit[0]) # stack data arrays
-        fullCube = gdal.BuildVRT("", dataList, separate=True) # make a virtual cube for vrt layers
-        gdalCube = cube_meta(fullCube) # make gdal cube to query data and metadata
-        preCube = write_netcdf(cube=gdalCube, dataset=outMat, fileName=fileName, organizeFiles = "stack", timeObj = timeObj) # make netcdf4 cube
-        cubeObj = cube(preCube, fileStruc = "stack", timeObj=timeObj) # make a cube object
+            outMat = np.dstack(dataSplit[0]) # stack data arrays
+            fullCube = gdal.BuildVRT("", dataList, separate=True) # make a virtual cube for vrt layers
+            gdalCube = cube_meta(fullCube) # make gdal cube to query data and metadata
+            preCube = write_netcdf(cube=gdalCube, dataset=outMat, fileName=fileName, organizeFiles = "stack", timeObj = time) # make netcdf4 cube
+            cubeObj = cube(preCube, fileStruc = "stack", timeObj=time) # make a cube object
 
 
 
-    # if files are each one variable
-    if organizeFiles == "filestovar":
+        # if files are each one variable
+        if organizeFiles == "filestovar":
 
-        # merge data and metadata
-        metaDataMerge = merge_layers(metaDataSplit, raster=True)
-        dataMerge = merge_layers(dataSplit, raster=False)
+            # merge data and metadata
+            metaDataMerge = merge_layers(metaDataSplit, raster=True)
+            dataMerge = merge_layers(dataSplit, raster=False)
 
-        # take each vrt object and make cube meta object
-        gdalCube = []
-        for i in range(len(metaDataMerge)):
-            gdalCube.append(cube_meta(metaDataMerge[i]))
+            # take each vrt object and make cube meta object
+            gdalCube = []
+            for i in range(len(metaDataMerge)):
+                gdalCube.append(cube_meta(metaDataMerge[i]))
 
-        # if no var names given generate letters A-Z
-        if varNames == None:
-            varNames = string.ascii_uppercase[0:len(gdalCube)]
+            # if no var names given generate letters A-Z
+            if varNames == None:
+                varNames = string.ascii_uppercase[0:len(gdalCube)]
 
-        preCube = write_netcdf(cube=gdalCube[0], dataset=dataMerge, fileName=fileName, organizeFiles = "filestovar", vars=varNames, timeObj = timeObj) # make netcdf4 cube
+            preCube = write_netcdf(cube=gdalCube[0], dataset=dataMerge, fileName=fileName, organizeFiles = "filestovar", vars=varNames, timeObj = time) # make netcdf4 cube
+            cubeObj = cube(preCube, fileStruc = "filestovar", names=varNames, timeObj=time)
 
-        cubeObj = cube(preCube, fileStruc = "filestovar", names=varNames, timeObj=timeObj)
+
+    else:
+
+        time = data.extract_time()
+        lat = data.get_latitude()
+        lon = data.get_longitude()
+        array = data.get_raster_data()
+        varNames = list(array.keys())
+
+
+        if len(varNames) > 1:
+           preCube = write_netcdf(cube=data, dataset=array, fileName=fileName, organizeFiles = "filestovar", vars=varNames, timeObj = time) # make netcdf4 cube
+           cubeObj = cube(preCube, fileStruc = "filestovar", names=varNames, timeObj=time)
+
+
+
+
 
     return cubeObj
+
+
+
+
+
+
+
+
 
 
 #################################################

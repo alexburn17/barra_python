@@ -1,6 +1,7 @@
 import pandas as pd
 import netCDF4 as nc
 import numpy as np
+from barracuda.objects.interumCube import interum_cube
 
 
 ########################################################################################################################
@@ -25,31 +26,14 @@ def cube_time(start=None, length=None, scale=None):
 
 
 ########################################################################################################################
-def return_time(timeObject, resolution):
+def return_time(timeObject):
 
-    if resolution == "year":
+    timeList = nc.num2date(timeObject, timeObject.units)
 
-        timeList = nc.num2date(timeObject, timeObject.units)
-        yearList = [x.year for x in timeList]
+    np64 = [np.datetime64(x) for x in timeList]
+    np64 = np.datetime64(np64)
 
-        newList = yearList
-
-    if resolution == "day" or resolution == 'month':
-
-        timeList = nc.num2date(timeObject, timeObject.units)
-
-        yearList = [x.year for x in timeList]
-        monthList = [x.month for x in timeList]
-        dayList = [x.day for x in timeList]
-
-        df = pd.DataFrame({'yy': yearList, 'mm': monthList,'dd': dayList})
-
-        df2 = df[["yy", "mm", "dd"]].copy()
-        df2.columns = ["year", "month", "day"]
-
-        newList = pd.to_datetime(df2)
-
-    return newList
+    return np64
 
 
 ########################################################################################################################
@@ -63,24 +47,34 @@ def scale_time(cube, scale, method):
 
     format = cube.extract_time()
 
-    if "pandas.core.series" in str(type(format)):
+    if "datetime64" in str(type(format)):
 
         dictArray = cube.get_raster_data()
-        ds = dictArray["SpA"]
-        ds = ds.where(ds != cube.get_nodata_value())
 
-        if scale == "month" and method == "mean":
-            x = ds.resample(time="1M").mean(skipna=False)
-        if scale == "year" and method == "mean":
-            x = ds.resample(time="1Y").mean(skipna=False)
-        if scale == "month" and method == "max":
-            x = ds.resample(time="1M").max(skipna=False)
-        if scale == "year" and method == "max":
-            x = ds.resample(time="1Y").max(skipna=False)
+        for key in dictArray:
+
+            ds = dictArray[key].where(dictArray[key] != cube.get_nodata_value())
+
+            if scale == "month" and method == "mean":
+                x = ds.resample(time="1M").mean(skipna=False)
+            if scale == "year" and method == "mean":
+                x = ds.resample(time="1Y").mean(skipna=False)
+            if scale == "day" and method == "mean":
+                x = ds.resample(time="1D").mean(skipna=False)
+            if scale == "month" and method == "max":
+                x = ds.resample(time="1M").max(skipna=False)
+            if scale == "year" and method == "max":
+                x = ds.resample(time="1Y").max(skipna=False)
+            if scale == "day" and method == "max":
+                x = ds.resample(time="1D").max(skipna=False)
+
+            dictArray[key] = x
+
+        ret = interum_cube(cube = cube, array = dictArray)
 
     else:
          print("Error! Time vector is not a date object. Add a date object to your cube and try again.")
          quit() # exit program and display message when no file names provided
-    return x
+    return ret
 
 ########################################################################################################################

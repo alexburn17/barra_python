@@ -3,7 +3,7 @@ import netCDF4 as nc
 
 def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None):
 
-    if timeObj == None:
+    if type(timeObj) == type(None):
         timeObj = np.arange(dataset[0].shape[2])
         noTime = True
     else:
@@ -23,16 +23,22 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None
 
 
     #value.units = 'My Units'
-    lons.units = "degrees"
-    lats.units = "degrees"
-    time.units = "seconds since " + str(timeObj[0])
+    lons.units = cube.extract_units()
+    lats.units = cube.extract_units()
+
+    if "<class 'list'>" in str(type(timeObj)):
+        time.units = "seconds since " + str(timeObj[0])
+        #timeObj = np.array(timeObj).to_numpy()
+        #print(type(timeObj[0]))
+    else:
+        time.units = "seconds since " + str(timeObj.to_numpy()[0])
+        timeObj = timeObj.to_numpy()
+
 
     ds.variables['lat'][:] = cube.get_latitude()
     ds.variables['lon'][:] = cube.get_longitude()
     crs = ds.createVariable('spatial_ref', 'i4')
-    crs.spatial_ref = cube.extract_original_data().GetProjection()
-
-
+    crs.spatial_ref = cube.spatial_reference()
 
 
     # each file is a variable
@@ -45,14 +51,20 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None
             value.code =  cube.extract_epsg_code()
             value.missing = cube.get_nodata_value()
 
-            ds.variables[vars[i]][:] = dataset[i]
+            if "<class 'dict'>" in str(type(dataset)):
+                ds.variables[vars[i]][:] = dataset[vars[i]]
+            else:
+                ds.variables[vars[i]][:] = dataset[i]
+
 
         if noTime == True:
             ds.variables['time'][:] = timeObj
         else:
-
             timeObj = nc.date2num(timeObj, time.units)
-            ds.variables['time'][:] = timeObj
+            ds.variables['time'][:] = timeObj #.to_numpy()
+#             timedelta = timeObj-timeObj[0]
+#             seconds = timedelta.astype('timedelta64[s]').astype(np.int32)
+
     ############################################################################################
 
 

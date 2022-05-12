@@ -33,7 +33,7 @@ class cube(object):
         out = self.cubeObj.variables["time"].shape[0]
         return out
 
-    def extract_time(self, resolution="day"):
+    def extract_time(self):
 
         if self.timeObj == None:
 
@@ -42,7 +42,7 @@ class cube(object):
         else:
 
             out = self.cubeObj.variables["time"]
-            out = return_time(out, resolution=resolution)
+            out = return_time(out)
 
         return out
 
@@ -78,7 +78,9 @@ class cube(object):
     def extract_epsg_code(self):
         out = self.cubeObj.variables[self.ind].code
         return out
-
+    def spatial_reference(self):
+        out = self.cubeObj.variables["spatial_ref"]
+        return out
     def get_raster_data(self, variables=None):
 
         if self.fileStruc == "stack":

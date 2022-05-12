@@ -35,6 +35,10 @@ class cube_meta(object):
 
         return self.cubeObj[0]
 
+    def spatial_reference(self):
+        out = self.cubeObj[0].GetProjection()
+        return out
+
 
     # returns a list of SRS codes for each raster
     def extract_epsg_code(self):
