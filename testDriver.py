@@ -37,7 +37,6 @@ yearObj = cube_time(start="2000", length=101, scale = "day")
 # make into a data cube
 ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestovar", timeObj = yearObj)
 
-
 x = scale_time(cube=ds, scale="day", method="mean")
 
 
