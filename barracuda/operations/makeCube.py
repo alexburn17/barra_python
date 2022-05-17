@@ -73,23 +73,16 @@ def make_cube(data = None, fileName = None, organizeFiles=None, varNames=None, t
         lat = data.get_latitude()
         lon = data.get_longitude()
         array = data.get_raster_data()
-        varNames = list(array.keys())
 
-
-        if len(varNames) > 1:
-           preCube = write_netcdf(cube=data, dataset=array, fileName=fileName, organizeFiles = "filestovar", vars=varNames, timeObj = time) # make netcdf4 cube
-           cubeObj = cube(preCube, fileStruc = "filestovar", names=varNames, timeObj=time)
-
-
-
-
+        if varNames != None:
+            varNames = list(array.keys())
+            preCube = write_netcdf(cube=data, dataset=array, fileName=fileName, organizeFiles = "filestovar", vars=varNames, timeObj = time) # make netcdf4 cube
+            cubeObj = cube(preCube, fileStruc = "filestovar", names=varNames, timeObj=time)
+        else:
+            preCube = write_netcdf(cube=data, dataset=array, fileName=fileName, organizeFiles = "stack", timeObj = time) # make netcdf4 cube
+            cubeObj = cube(preCube, fileStruc = "stack", timeObj=time)
 
     return cubeObj
-
-
-
-
-
 
 
 

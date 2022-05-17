@@ -1,6 +1,7 @@
 from osgeo import gdal
 from osgeo import osr
 import numpy as np
+import pandas as pd
 import netCDF4 as nc
 import re
 from barracuda.operations.time import cube_time, return_time
@@ -22,6 +23,12 @@ class cube(object):
         else:
             self.ind = "value"
 
+
+        if type(self.timeObj) == type(None):
+            self.noTime = True
+        else:
+            self.noTime = False
+
     def extract_original_data(self):
         return self.cubeObj
 
@@ -35,14 +42,15 @@ class cube(object):
 
     def extract_time(self):
 
-        if self.timeObj == None:
+        if self.noTime == None:
 
             out = self.cubeObj.variables["time"][:]
 
         else:
 
-            out = self.cubeObj.variables["time"]
-            out = return_time(out)
+            a = self.cubeObj.variables["time"]
+            a = return_time(a)
+            out = pd.to_datetime(a)
 
         return out
 
