@@ -43,6 +43,53 @@ def return_time(timeObject):
 
 
 ########################################################################################################################
+def select_time(cube, range="entire", scale = None, element=None):
+
+    ds  = cube.get_raster_data()
+
+    if range == "entire":
+
+        # select the element
+        if scale == "day":
+            x = ds.where(ds['time.day'] == element, drop=True)
+        if scale == "month":
+            x = ds.where(ds['time.month'] == element, drop=True)
+        if scale == "year":
+            x = ds.where(ds['time.year'] == element, drop=True)
+
+        out = x
+
+    else:
+
+        x=ds.sel(time=slice(range[0], range[1]))
+
+        if element != None:
+            # select the element
+            if scale == "day":
+                x = x.where(x['time.day'] == element, drop=True)
+            if scale == "month":
+                x = x.where(x['time.month'] == element, drop=True)
+            if scale == "year":
+                x = x.where(x['time.year'] == element, drop=True)
+
+        if len(ds.shape) >= 4:
+            filestovar = True
+        else:
+            filestovar = False
+
+        ret = interum_cube(cube = cube, array = x, structure = filestovar)
+
+    return ret
+
+
+
+########################################################################################################################
+
+
+
+
+
+########################################################################################################################
 def scale_time(cube, scale, method):
 
     format = cube.extract_time()

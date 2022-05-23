@@ -21,7 +21,7 @@ class interum_cube(object):
             self.names = None
 
     def extract_original_data(self):
-        print("WARNING! Original dataset is no longer of the same dimensions as your working cube. Please write your cube out using the write_cube() to store a .cd4 file of the correct dimensions!")
+        #print("WARNING! Original dataset is no longer of the same dimensions as your working cube. Please write your cube out using the write_cube() to store a .cd4 file of the correct dimensions!")
         out = self.cubeObj
         return out
 
