@@ -3,12 +3,13 @@ import netCDF4 as nc
 from barracuda.objects.interumCube import interum_cube
 
 def cube_smasher(function = None, eq = None, parentCube = None, **kwarg):
-    # is there a parent cube and what is the file strucutre?
+    # is there a parent cube and what is the file structure?
     if parentCube != None:
-        if parentCube.get_names() is type(None):
+        if type(parentCube.get_names()) == type(None):
             filestovar = False
         else:
             filestovar = True
+
 
     # loop through input dict to extract raster data for operations
     for key in kwarg:

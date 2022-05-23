@@ -8,7 +8,6 @@
       <change beforePath="$PROJECT_DIR$/barracuda/objects/writeNETCDF.py" beforeDir="false" afterPath="$PROJECT_DIR$/barracuda/objects/writeNETCDF.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/barracuda/operations/cubeSmasher.py" beforeDir="false" afterPath="$PROJECT_DIR$/barracuda/operations/cubeSmasher.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/barracuda/operations/makeCube.py" beforeDir="false" afterPath="$PROJECT_DIR$/barracuda/operations/makeCube.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/barracuda/operations/time.py" beforeDir="false" afterPath="$PROJECT_DIR$/barracuda/operations/time.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/test.nc4" beforeDir="false" afterPath="$PROJECT_DIR$/test.nc4" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/testCube.nc4" beforeDir="false" afterPath="$PROJECT_DIR$/testCube.nc4" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/testDriver.py" beforeDir="false" afterPath="$PROJECT_DIR$/testDriver.py" afterDir="false" />
@@ -55,9 +54,9 @@
       <envs>
         <env name="PYTHONUNBUFFERED" value="1" />
       </envs>
-      <option name="SDK_HOME" value="" />
+      <option name="SDK_HOME" value="/opt/anaconda3/envs/myCondaEnvironment/bin/python" />
       <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
-      <option name="IS_MODULE_SDK" value="true" />
+      <option name="IS_MODULE_SDK" value="false" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/testDriver.py" />

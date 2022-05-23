@@ -12,13 +12,13 @@ class interum_cube(object):
         self.array = array
         self.structure = structure
 
+
         if self.structure == True:
-            self.names = array.variables
+            self.names = np.array(array.variables)
             self.ind = self.names[0]
-        else:
+        if self.structure == False:
             self.ind = "value"
             self.names = None
-
 
     def extract_original_data(self):
         print("WARNING! Original dataset is no longer of the same dimensions as your working cube. Please write your cube out using the write_cube() to store a .cd4 file of the correct dimensions!")

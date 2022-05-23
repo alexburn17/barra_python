@@ -47,11 +47,6 @@ ds = make_cube(data = answer, fileName = "testCube.nc4")
 
 
 
-
-
-
-
-
 #print(x.ccords)
 
 # plt.imshow(x[:,:,5])
