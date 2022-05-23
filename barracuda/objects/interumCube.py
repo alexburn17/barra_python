@@ -13,10 +13,11 @@ class interum_cube(object):
         self.structure = structure
 
         if self.structure == True:
-            self.names = list(array.keys())
+            self.names = array.variables
             self.ind = self.names[0]
         else:
             self.ind = "value"
+            self.names = None
 
 
     def extract_original_data(self):
@@ -33,11 +34,8 @@ class interum_cube(object):
         return out
 
     def extract_time(self):
-        if self.structure == True:
-            a = self.array[self.names[0]].time
-        else:
-            a = self.array.time
 
+        a = self.array.time
         out = pd.to_datetime(a)
         return out
 
@@ -48,18 +46,13 @@ class interum_cube(object):
         return out
 
     def get_latitude(self):
-        if self.structure == True:
-            out = self.array[self.names[0]].lat
-        else:
-            out = self.array.lat
 
+        out = self.array.lat
         return out
 
     def get_longitude(self):
-        if self.structure == True:
-            out = self.array[self.names[0]].lon
-        else:
-            out = self.array.lon
+
+        out = self.array.lon
         return out
 
     def upper_left_corner(self):
@@ -85,4 +78,8 @@ class interum_cube(object):
 
     def get_raster_data(self, variables=None):
         out = self.array
+        return out
+
+    def get_names(self):
+        out = self.names
         return out

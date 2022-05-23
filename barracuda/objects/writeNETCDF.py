@@ -3,12 +3,6 @@ import netCDF4 as nc
 
 def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None):
 
-    if type(timeObj) == type(None):
-        timeObj = np.arange(dataset[0].shape[2])
-        noTime = True
-    else:
-        noTime = False
-
     ds = nc.Dataset(fileName, 'w', format='NETCDF4')
 
     # inmtialize vars by creating dimensions
@@ -26,8 +20,6 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None
     lons.units = cube.extract_units()
     lats.units = cube.extract_units()
 
-    time.units = "seconds since " + str(timeObj.to_numpy()[0])
-    timeObj = timeObj.to_numpy()
 
     ds.variables['lat'][:] = cube.get_latitude()
     ds.variables['lon'][:] = cube.get_longitude()
@@ -52,9 +44,14 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None
                 ds.variables[vars[i]][:] = dataset[i]
 
 
-        if noTime == True:
+        if str(type(timeObj)) == "<class 'numpy.ndarray'>":
+
             ds.variables['time'][:] = timeObj
+
         else:
+
+            time.units = "seconds since " + str(timeObj.to_numpy()[0])
+            timeObj = timeObj.to_numpy()
 
             timedelta = timeObj-timeObj[0]
             seconds = timedelta.astype('timedelta64[s]').astype(np.int32)
@@ -74,9 +71,12 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None
         # create the main variables
         ds.variables['value'][:] = dataset
 
-        if noTime == True:
+        if str(type(timeObj)) == "<class 'numpy.ndarray'>":
             ds.variables['time'][:] = timeObj
         else:
+            time.units = "seconds since " + str(timeObj.to_numpy()[0])
+            timeObj = timeObj.to_numpy()
+
             timedelta = timeObj-timeObj[0]
             seconds = timedelta.astype('timedelta64[s]').astype(np.int32)
             ds.variables['time'][:] = seconds

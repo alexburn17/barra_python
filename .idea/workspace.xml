@@ -6,6 +6,7 @@
       <change beforePath="$PROJECT_DIR$/barracuda/objects/cubeObject.py" beforeDir="false" afterPath="$PROJECT_DIR$/barracuda/objects/cubeObject.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/barracuda/objects/interumCube.py" beforeDir="false" afterPath="$PROJECT_DIR$/barracuda/objects/interumCube.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/barracuda/objects/writeNETCDF.py" beforeDir="false" afterPath="$PROJECT_DIR$/barracuda/objects/writeNETCDF.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/barracuda/operations/cubeSmasher.py" beforeDir="false" afterPath="$PROJECT_DIR$/barracuda/operations/cubeSmasher.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/barracuda/operations/makeCube.py" beforeDir="false" afterPath="$PROJECT_DIR$/barracuda/operations/makeCube.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/barracuda/operations/time.py" beforeDir="false" afterPath="$PROJECT_DIR$/barracuda/operations/time.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/test.nc4" beforeDir="false" afterPath="$PROJECT_DIR$/test.nc4" afterDir="false" />
