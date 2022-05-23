@@ -3,12 +3,6 @@ import netCDF4 as nc
 
 def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None):
 
-    if type(timeObj) == type(None):
-        timeObj = np.arange(dataset[0].shape[2])
-        noTime = True
-    else:
-        noTime = False
-
     ds = nc.Dataset(fileName, 'w', format='NETCDF4')
 
     # inmtialize vars by creating dimensions
@@ -25,14 +19,6 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None
     #value.units = 'My Units'
     lons.units = cube.extract_units()
     lats.units = cube.extract_units()
-
-    if "<class 'list'>" in str(type(timeObj)):
-        time.units = "seconds since " + str(timeObj[0])
-        #timeObj = np.array(timeObj).to_numpy()
-        #print(type(timeObj[0]))
-    else:
-        time.units = "seconds since " + str(timeObj.to_numpy()[0])
-        timeObj = timeObj.to_numpy()
 
 
     ds.variables['lat'][:] = cube.get_latitude()
@@ -51,19 +37,25 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None
             value.code =  cube.extract_epsg_code()
             value.missing = cube.get_nodata_value()
 
+            # is it a list of arrays or a dictionary (XARRAY)
             if "<class 'dict'>" in str(type(dataset)):
                 ds.variables[vars[i]][:] = dataset[vars[i]]
             else:
                 ds.variables[vars[i]][:] = dataset[i]
 
 
-        if noTime == True:
+        if str(type(timeObj)) == "<class 'numpy.ndarray'>":
+
             ds.variables['time'][:] = timeObj
+
         else:
-            timeObj = nc.date2num(timeObj, time.units)
-            ds.variables['time'][:] = timeObj #.to_numpy()
-#             timedelta = timeObj-timeObj[0]
-#             seconds = timedelta.astype('timedelta64[s]').astype(np.int32)
+
+            time.units = "seconds since " + str(timeObj.to_numpy()[0])
+            timeObj = timeObj.to_numpy()
+
+            timedelta = timeObj-timeObj[0]
+            seconds = timedelta.astype('timedelta64[s]').astype(np.int32)
+            ds.variables['time'][:] = seconds
 
     ############################################################################################
 
@@ -79,11 +71,15 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None
         # create the main variables
         ds.variables['value'][:] = dataset
 
-        if noTime == True:
+        if str(type(timeObj)) == "<class 'numpy.ndarray'>":
             ds.variables['time'][:] = timeObj
         else:
-            timeObj = nc.date2num(timeObj, time.units)
-            ds.variables['time'][:] = timeObj #.to_numpy()
+            time.units = "seconds since " + str(timeObj.to_numpy()[0])
+            timeObj = timeObj.to_numpy()
+
+            timedelta = timeObj-timeObj[0]
+            seconds = timedelta.astype('timedelta64[s]').astype(np.int32)
+            ds.variables['time'][:] = seconds
     ############################################################################################
 
     return ds

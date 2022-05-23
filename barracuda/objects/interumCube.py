@@ -1,30 +1,27 @@
 import numpy as np
 import netCDF4 as nc
+import pandas as pd
 
 
 class interum_cube(object):
 
-    def __init__(self, cube = None, array = None):
+    def __init__(self, cube = None, array = None, structure = None):
 
         # save as barracuda object
         self.cubeObj = cube.extract_original_data()
         self.array = array
-        self.names = list(array.keys())
+        self.structure = structure
 
-        if len(self.names) > 1:
-            self.fileStruc = "filestovar"
-        else:
-            self.fileStruc = "stack"
-
-
-        if self.fileStruc == "filestovar":
+        if self.structure == True:
+            self.names = array.variables
             self.ind = self.names[0]
         else:
             self.ind = "value"
+            self.names = None
 
 
     def extract_original_data(self):
-        print("WARNING! Original dataset is no longer of the same dimensions as your working cube. Please write your cube out using the write_cube() store a .cd4 file of the correct dimensions!")
+        print("WARNING! Original dataset is no longer of the same dimensions as your working cube. Please write your cube out using the write_cube() to store a .cd4 file of the correct dimensions!")
         out = self.cubeObj
         return out
 
@@ -36,8 +33,10 @@ class interum_cube(object):
         out = len(self.extract_time())
         return out
 
-    def extract_time(self, resolution="day"):
-        out = self.array[self.names[0]].time
+    def extract_time(self):
+
+        a = self.array.time
+        out = pd.to_datetime(a)
         return out
 
     def get_raster_dimensions(self):
@@ -47,11 +46,13 @@ class interum_cube(object):
         return out
 
     def get_latitude(self):
-        out = self.array[self.names[0]].lat
+
+        out = self.array.lat
         return out
 
     def get_longitude(self):
-        out = self.array[self.names[0]].lon
+
+        out = self.array.lon
         return out
 
     def upper_left_corner(self):
@@ -77,4 +78,8 @@ class interum_cube(object):
 
     def get_raster_data(self, variables=None):
         out = self.array
+        return out
+
+    def get_names(self):
+        out = self.names
         return out

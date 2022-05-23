@@ -8,16 +8,23 @@ from itertools import accumulate
 import string
 
 # todo: pass timeObj down to netcdf maker for if state
-def make_cube(data = None, fileName = None, organizeFiles=None, varNames=None, timeObj=None):
+def make_cube(data = None, fileName = None, organizeFiles="stack", varNames=None, timeObj=None):
 
     if "file_object" in str(type(data)):
-
 
         # merge gdal datasets to one interum gdal cube
         dataList = []
         tempMat = []
         numBands = []
         time =  timeObj
+
+        # deal with no user defined time vector with both file structures
+        if type(timeObj) == type(None):
+
+            if organizeFiles == "stack":
+                time = np.arange(len(data.extract_time()[0]) * len(data.extract_time()))
+            else:
+                time = np.arange(len(data.extract_time()[0]))
 
         for i in range(len(data.extract_original_data())):
 
@@ -61,7 +68,7 @@ def make_cube(data = None, fileName = None, organizeFiles=None, varNames=None, t
 
             # if no var names given generate letters A-Z
             if varNames == None:
-                varNames = string.ascii_uppercase[0:len(gdalCube)]
+                varNames = list(string.ascii_uppercase[0:len(gdalCube)])
 
             preCube = write_netcdf(cube=gdalCube[0], dataset=dataMerge, fileName=fileName, organizeFiles = "filestovar", vars=varNames, timeObj = time) # make netcdf4 cube
             cubeObj = cube(preCube, fileStruc = "filestovar", names=varNames, timeObj=time)
@@ -73,23 +80,16 @@ def make_cube(data = None, fileName = None, organizeFiles=None, varNames=None, t
         lat = data.get_latitude()
         lon = data.get_longitude()
         array = data.get_raster_data()
-        varNames = list(array.keys())
 
-
-        if len(varNames) > 1:
-           preCube = write_netcdf(cube=data, dataset=array, fileName=fileName, organizeFiles = "filestovar", vars=varNames, timeObj = time) # make netcdf4 cube
-           cubeObj = cube(preCube, fileStruc = "filestovar", names=varNames, timeObj=time)
-
-
-
-
+        if varNames != None:
+            varNames = list(array.keys())
+            preCube = write_netcdf(cube=data, dataset=array, fileName=fileName, organizeFiles = "filestovar", vars=varNames, timeObj = time) # make netcdf4 cube
+            cubeObj = cube(preCube, fileStruc = "filestovar", names=varNames, timeObj=time)
+        else:
+            preCube = write_netcdf(cube=data, dataset=array, fileName=fileName, organizeFiles = "stack", timeObj = time) # make netcdf4 cube
+            cubeObj = cube(preCube, fileStruc = "stack", timeObj=time)
 
     return cubeObj
-
-
-
-
-
 
 
 

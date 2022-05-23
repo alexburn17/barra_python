@@ -1,6 +1,7 @@
 from osgeo import gdal
 from osgeo import osr
 import numpy as np
+import pandas as pd
 import netCDF4 as nc
 import re
 from barracuda.operations.time import cube_time, return_time
@@ -21,6 +22,12 @@ class cube(object):
             self.ind = self.names[0]
         else:
             self.ind = "value"
+            self.names = None
+
+        if str(type(self.timeObj)) == "<class 'numpy.ndarray'>":
+            self.noTime = True
+        else:
+            self.noTime = False
 
     def extract_original_data(self):
         return self.cubeObj
@@ -35,14 +42,13 @@ class cube(object):
 
     def extract_time(self):
 
-        if self.timeObj == None:
-
+        if self.noTime == True:
             out = self.cubeObj.variables["time"][:]
 
         else:
-
-            out = self.cubeObj.variables["time"]
-            out = return_time(out)
+            a = self.cubeObj.variables["time"]
+            a = return_time(a)
+            out = pd.to_datetime(a)
 
         return out
 
@@ -78,6 +84,11 @@ class cube(object):
     def extract_epsg_code(self):
         out = self.cubeObj.variables[self.ind].code
         return out
+
+    def get_names(self):
+        out = self.names
+        return out
+
     def spatial_reference(self):
         out = self.cubeObj.variables["spatial_ref"]
         return out
@@ -94,20 +105,24 @@ class cube(object):
         if self.fileStruc == "filestovar":
 
             outList = []
-
             for i in range(len(self.names)):
-                outList.append(xr.DataArray(data=self.cubeObj.variables[self.names[i]][:], dims=["lat", "lon", "time"], coords=dict(
-                    lon=(["lon"], self.get_longitude()),
-                    lat=(["lat"], self.get_latitude()),
-                    time=self.extract_time())))
+                outList.append(self.cubeObj.variables[self.names[i]][:])
 
-            out = dict(zip(self.names, outList))
+            intDS = np.array(outList)
+
+            out = xr.DataArray(data=intDS, dims=["variables" ,"lat", "lon", "time"], coords=dict(
+                  variables = (["variables"], self.names),
+                  lon=(["lon"], self.get_longitude()),
+                  lat=(["lat"], self.get_latitude()),
+                  time=self.extract_time()))
 
             # allow selecting of vars
             if variables == None:
                 outMat = out
             else:
-                outMat = {key: out[key] for key in variables}
+
+                index = [self.names.index(x) for x in variables]
+                outMat = out[index,:,:,:]
 
 
         return outMat
