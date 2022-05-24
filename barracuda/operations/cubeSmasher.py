@@ -3,6 +3,7 @@ import netCDF4 as nc
 from barracuda.objects.interumCube import interum_cube
 
 def cube_smasher(function = None, eq = None, parentCube = None, **kwarg):
+
     # is there a parent cube and what is the file structure?
     if parentCube != None:
         if type(parentCube.get_names()) == type(None):

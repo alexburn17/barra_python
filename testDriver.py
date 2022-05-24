@@ -4,7 +4,7 @@ from barracuda.scale.rasterTrim import raster_trim
 from barracuda.objects.fileObject import file_object
 from barracuda.operations.cubeSmasher import cube_smasher
 from barracuda.operations.makeCube import make_cube
-from barracuda.graphics.dataPlot import plotter
+from barracuda.graphics.dataPlot import plot_cube
 from barracuda.operations.time import cube_time, return_time, scale_time, select_time
 import matplotlib.pyplot as plt
 
@@ -41,18 +41,13 @@ ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestova
 
 x = scale_time(cube=ds, scale="month", method="mean")
 
-y = select_time(cube=x, range=['2000-02-29', '2000-04-30'], scale = "month", element=4) #
+y = select_time(cube=x, range=['2000-02-29', '2000-04-30'], scale = "month", element=4)
 
-<<<<<<< Updated upstream
 answer = cube_smasher(eq = "a * c", a = y, c = 5, parentCube = y)
-=======
-#ds = make_cube(data = answer, fileName = "testCube.nc4")
->>>>>>> Stashed changes
 
-print(plotter(answer))
+t=plot_cube(cube=x, variable="B", type="time_series", summary = "max")
 
 #ds = make_cube(data = answer, fileName = "testCube.nc4")
-
 
 
 
