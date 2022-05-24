@@ -1,7 +1,7 @@
 import numpy as np
 import plotly_express as px
 
-def plot_cube(cube, type="space", variable = None, summary="mean"):
+def plot_cube(cube, type="space", variable = None, summary="mean", showPlot = True):
 
     # load data
     ds = cube.get_raster_data()
@@ -51,29 +51,42 @@ def plot_cube(cube, type="space", variable = None, summary="mean"):
             font=dict(color="#7fafdf"),
             )
 
-        fig.show()
+        if showPlot == True:
+            fig.show()
 
     if type == "time_series":
 
         dfPlot = dfPlot.where(dfPlot != cube.get_nodata_value())
 
-        if summary == "mean":
-            summDF = dfPlot.groupby(['time', "variables"]).mean().reset_index()
-        if summary == "median":
-            summDF = dfPlot.groupby(['time', "variables"]).median().reset_index()
-        if summary == "min":
-            summDF = dfPlot.groupby(['time', "variables"]).min().reset_index()
-        if summary == "max":
-            summDF = dfPlot.groupby(['time', "variables"]).max().reset_index()
+        if shapeVal == 4:
 
+            if summary == "mean":
+                summDF = dfPlot.groupby(['time', "variables"]).mean().reset_index()
+            if summary == "median":
+                summDF = dfPlot.groupby(['time', "variables"]).median().reset_index()
+            if summary == "min":
+                summDF = dfPlot.groupby(['time', "variables"]).min().reset_index()
+            if summary == "max":
+                summDF = dfPlot.groupby(['time', "variables"]).max().reset_index()
 
+            summDF.insert(loc=0, column='timeChar', value = summDF["time"].astype(str))
+            time = summDF["timeChar"]
+            fig = px.line(summDF, x=time, y="value", color='variables')
 
-        summDF.insert(loc=0, column='timeChar', value = summDF["time"].astype(str))
-        time = summDF["timeChar"]
+        else:
 
-        out = summDF
+            if summary == "mean":
+                summDF = dfPlot.groupby('time').mean().reset_index()
+            if summary == "median":
+                summDF = dfPlot.groupby('time').median().reset_index()
+            if summary == "min":
+                summDF = dfPlot.groupby('time').min().reset_index()
+            if summary == "max":
+                summDF = dfPlot.groupby('time').max().reset_index()
 
-        fig = px.line(summDF, x=time, y="value", color='variables')
+            summDF.insert(loc=0, column='timeChar', value = summDF["time"].astype(str))
+            time = summDF["timeChar"]
+            fig = px.line(summDF, x=time, y="value")
 
         fig.update_layout(margin={"r":0,"t":0,"l":20,"b":0},
             plot_bgcolor="#252e3f",
@@ -81,7 +94,10 @@ def plot_cube(cube, type="space", variable = None, summary="mean"):
             font=dict(color="#7fafdf"),
             )
 
-        fig.show()
+        if showPlot == True:
+            fig.show()
+
+        out = summDF
 
 
     return out

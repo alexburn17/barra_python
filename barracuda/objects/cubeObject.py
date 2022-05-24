@@ -120,7 +120,6 @@ class cube(object):
             if variables == None:
                 outMat = out
             else:
-
                 index = [self.names.index(x) for x in variables]
                 outMat = out[index,:,:,:]
 

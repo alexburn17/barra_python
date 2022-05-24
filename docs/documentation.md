@@ -46,7 +46,7 @@ dataArray = ds.get_raster_data()
 
 
 ###`cubeObj.methods():`
-**Description:**  Cube objects are the main operational unit in the spacetime package. Cube objects are cleaned, aligned D-dimensioal cube-liek datasets that minamally contain a data cube, a time dimension, and latitude and longitude (y, x) dimensions. They are the output of the `make_cube()` function. Cube objects can be passed to the `raster_scale()` and `raster_align()` functions to be further dimensionally reshaped. Additionally, cube objects may be passed to functions like `cube_smasher()` to be opperated on mathmatically or functionally.
+**Description:**  Cube objects are the main operational unit in the spacetime package. Cube objects are cleaned, aligned D-dimensioal cube-liek datasets that minamally contain a data cube, a time dimension, and latitude and longitude (y, x) dimensions. They are the output of the `make_cube()` function. Cube objects may be passed to functions like `cube_smasher()`, `cube_plotter()` etc. to be opperated on mathmatically or functionally and visulized.
 **General output of methods:** The associated value for the cube object as specified by the method.		
 
 * `extract_original_data()` - Extracts netCDF4 data object			
@@ -54,14 +54,16 @@ dataArray = ds.get_raster_data()
 * `extract_units()`	- extracts units of spatial grid	
 * `upper_left_corner()`	- Extracts lat and long coords of the upper left corner	
 * `number_of_bands()` - Extracts the number of bands		
-* `extract_time(resolution)` - extracts time values
-	* resolution = resolution of extracted time as a character string ("year", "month", "day")  			
+* `extract_time()` - extracts time values
+			
 * `get_raster_dimensions()` - Extracts raster x and y dimensions				
 * `get_nodata_value()` - returns no data values		
-* `get_raster_data(variables)` - get full raster data set as numpy array or dictionary of numpy arrays for each variable if object was created with the "filestovar" option.
+* `get_raster_data(variables)` - return a full D-dimensional raster data set as an xarray dataArray. 
 	* variables = selects variables to return if cube was created with the "filestovar" option. Takes a list of character string variable names. 				 
 * `get_latitude()` - get latitude values		
-* `get_longitude()` - get longitude values		
+* `get_longitude()` - get longitude values
+
+*  `get_names()` - get the variable names of the cube		
 
 ```python
 # extract latitude dimension from cube object
@@ -79,7 +81,7 @@ lat = ds.get_latitude()
 
 ### `read_data(data=None)`
 * **Functionality:** Reads in one or multiple raster data files and prepares them for data extraction and/or use with other spacetime functions. 
-* **Input:** data = list object containg file names of rasters 
+* **Input:** data = list object containing file names of rasters 
 * **Output:** file object
 * **Additional Arguments:** None
 * Example function call:
@@ -92,7 +94,7 @@ ds = read_data(data=rasterList)
 
 ### `make_cube(data, outFile)`
 * **Functionality:** Writes input objects as a cd4 file to disk and returns a virtualized cube object. **Note: for larger datasets, the writing of the cube to disk may take a few minutes**
-* **Input:** data = file or cube object
+* **Input:** data = file object or cube object
 * **Output:** cube object
 * **Additional Arguments:**
 	* **outFile** = (char) name of outfile with prefered supported extension. 
@@ -104,14 +106,14 @@ ds = read_data(data=rasterList)
 * Example function call:
 
 ```python
-make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "stack", varNames = ["SpA","SpB"], timeObj = yearObj)
+make_cube(data = fileObject, fileName = "test.nc4", organizeFiles = "filestovar", varNames = ["SpA","SpB"], timeObj = years)
 ``` 
 
 
 
 ### `raster_align(data=None, resolution=None, SRS=None, noneVal=None)`
 * **Functionality:** Sets input object to have same spatial reference system and resolution and alignment.
-* **Input:** data = file object as outputted by `read_data()` or cube object as outputted by `make_cube()`. 
+* **Input:** data = file object as outputted by `read_data()` 
 * **Output:** aligned and rescaled cube or file objects
 * **Additional Arguments:** 
 	* **resolution** = (numeric) intended grid size of the outputted data set in either degrees or meters depending on the spatial reference system in use.
@@ -129,7 +131,7 @@ dsAligned = raster_align(data=fileObj, resolution=.08, SRS=4326, noneVal=-9999)
 
 ### `raster_trim(data=None)`
 * **Functionality:** Trims datasets in the input object to have the same bounding box (i.e. spatial dimensionality).
-* **Input:** data = aligned file or cube object as outputted by `data_align()` 
+* **Input:** data = aligned file as outputted by `data_align()` 
 * **Output:** file or cube object trimmed to greatest common bounding box
 * **Additional Arguments:** = None
 * Example function call:
@@ -160,43 +162,50 @@ yearObj = cube_time(start="2000", length=202, scale = "year")
 	* **scale** = the temporal scale the cube is to be summarized upon ("day", "month", "year")
 	* **method** = the summary method options are: "mean", "max", "min", "median"
 * **Output:** a new cube object with rescaled time
-* **Additional Arguments:** = None
 * Example function call:
 
 ```python
-st.scale_time(cube=ds, scale="month", method="max")
+scale_time(cube=ds, scale="month", method="max")
 ``` 
 
+### `select_time(cube, range="entire", scale = None, element=None)`
+* **Functionality:** Select a range and or specific temporal element to extract form a data cube such as speficifc days, months or years.
+* **Inputs:** 
+	* **cube** = a spacetime cube object
+	* **range** = the range to be selcted. Either a list of the first and last date to be extracted or the default "entire" argument, which extracts all time points.
+	* **scale** = the temporal scale of the elements to be extracted ("day", "month", "year")
+	* **element** = a numeric year, month or day value
+	* **Output:** a new subsetted cube object
+* Example function call:
+
+```python
+select_time(cube=cubeObj, range=['2000-02-29', '2000-04-30'], scale = "month", element=4)``` 
 
 
-### `cube_smasher(function = None, eq = None, fromFiles = False, **kwarg)`
-* **Functionality:** Takes cube objects, files or numpy arrays, scales and alinges them, then conducts mathmatical and functional opperations on them as specified.
-* **Input:** data = cube object, numpy array, or file name
+
+### `cube_smasher(function = None, eq = None, parentCube = None, **kwarg))`
+* **Functionality:** Takes cube objects, arrays or scalar values, and conducts mathmatical and functional opperations on them as specified.
+* **Input:** data = cube objects, numpy arrays or scalar values.
 * **Output:** returns new cube object after opperations are completed
 * **Additional Arguments:**
 	* **function** = name of user specified function to pass to `cube_smasher()`
 	* **eq** = (string) mathmatical equation to perform on data
-	* **fromFiles** = (boolean) selects if input are from files or objects
+	* **parentCube** = The starting cube that the output cube should use as a guide for reconstruction (defaults to first detected cube if multiple are passed)
 	* **kwarg** = additional params to pass for user specified function if not using `eq` 
 * Example function call:
 
 ```python
 # mathmatical operations on two tif files
-outputCube = cube_smasher(eq = "a + b ** c", a="file1.tif", b=file2.tif, c = 5, fromFiles = True)
+outputCube = cube_smasher(eq = "a + b ** c", a=cube1, b=cube2, c = 5, parentCube = cube1)
 
-# pass two files to np.nanmean function
-outputCube = cube_smasher(function=np.nanmean, a=["file1.tif", b="file2.tif"], axis = 0, fromFiles = True)
 
 # conduct mathmatical operation on two cube objects
-outputCube = cube_smasher(eq = "a + b", a=obj1, b=obj2, fromFiles = False)
+outputCube = cube_smasher(eq = "a + b", a=obj1, b=obj2, parentCube = obj1)
 ``` 
 
 
 
-
-Note: These are broken for various reasons at the moment
-
-### `plot_data(data, type, band, dataSet)`
+### `plot_cube(data, type, band, dataSet)`
 * **Functionality:** Plots data sets as either a heatmap, time series plot
 * **Input:** data = cube object
 * **Output:** returns figures as a side effect
@@ -210,16 +219,7 @@ Note: These are broken for various reasons at the moment
 plot_data(data=cubeObj, type="heatMap", band=1, dataSet=0)
 ``` 
 
-### `merge_data(data)`
-* **Functionality:** Merges cube objects into one output cube
-* **Input:** data = aligned and trimmed cube objects as outputted by `data_align()` and `raster_trim()` 
-* **Output:** cube object with one dataset stacked from input datasets
-* **Additional Arguments:** = None 
-* Example function call:
 
-```python
-dsMerged = merge_data(data=cubeObj)
-``` 
 
 
 
@@ -232,20 +232,48 @@ import spacetime as sp
 file1 = "file1.tif"
 file2 = "file2.tif"
 
-# create list of data files
-rasterFiles = [file1, file2]
+data = [file1, file2]
 
-# create spacetime file object
-ds = sp.read_data(data=rasterFiles)
+# read data from list of files and make a spaceTime file object
+ds = read_data(data)
+##########################################################################
 
-# align rasters in ds
-dsAligned = sp.raster_align(data=ds)
+# align the rasters to the same epsg codes and grid size
+newObj = raster_align(data=ds)
 
-# trim rasters in dsAligned to same dimenions
-# dsTrimmed = sp.raster_trim(data=dsAligned)
+# trim the rasters to the same greatest common bounding box
+trimmed = raster_trim(newObj)
 
-# return a cube object as a stack of all rasters in dsTrimmed
-cubeObj = sp.make_cube(data=dsTrimmed) 
+# create spacetime time object
+yearObj = cube_time(start="2000", length=101, scale = "day")
+
+# make the alinged file object into a cube with a time element (writes the new file to disk)
+ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestovar", timeObj = yearObj)
+
+# scale time does basic temporal summary (here we are doing monthly means)
+x = scale_time(cube=ds, scale="month", method="mean")
+
+# select time selects ranges of time and/or slices at different scales (here we extract aprils between '2000-02-29' and '2000-04-30')
+y = select_time(cube=x, range=['2000-02-29', '2000-04-30'], scale = "month", element=4)
+
+# cube smasher does mathmatical/function operations on a cube or cubes (multiply all values by a scalar value, 5)
+answer = cube_smasher(eq = "a * c", a = y, c = 5, parentCube = y)
+
+# plot the cube and output the data set in dataframe format that made the plot
+t=plot_cube(cube=x, variable="B", type="space", summary = "max", showPlot = True)
+
+# convert a cube into a dataframe
+df = cube_to_dataframe(cube=x)
+
+# write out our final cube as a .cd4 file
+ds = make_cube(data = x, fileName = "testCube.nc4")
+
+# pull in the file name of our newly created cube
+newCube = "/Users/pburnham/Documents/GitHub/barra_python/testCube.nc4"
+
+# load the cube object back in
+ds = load_cube(file = newCube)
+
 
 ```
 
