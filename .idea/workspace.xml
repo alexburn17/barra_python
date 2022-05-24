@@ -3,7 +3,10 @@
   <component name="ChangeListManager">
     <list default="true" id="319165a6-1de4-4989-a66a-74fd26c148e4" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+<<<<<<< Updated upstream
       <change beforePath="$PROJECT_DIR$/barracuda/graphics/dataPlot.py" beforeDir="false" afterPath="$PROJECT_DIR$/barracuda/graphics/dataPlot.py" afterDir="false" />
+=======
+>>>>>>> Stashed changes
       <change beforePath="$PROJECT_DIR$/testDriver.py" beforeDir="false" afterPath="$PROJECT_DIR$/testDriver.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
