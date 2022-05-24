@@ -43,7 +43,11 @@ x = scale_time(cube=ds, scale="month", method="mean")
 
 y = select_time(cube=x, range=['2000-02-29', '2000-04-30'], scale = "month", element=4) #
 
+<<<<<<< Updated upstream
 answer = cube_smasher(eq = "a * c", a = y, c = 5, parentCube = y)
+=======
+#ds = make_cube(data = answer, fileName = "testCube.nc4")
+>>>>>>> Stashed changes
 
 print(plotter(answer))
 
