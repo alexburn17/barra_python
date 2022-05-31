@@ -32,11 +32,11 @@ def raster_align(data=None, resolution=None, SRS=None, noneVal=None):
         noneVal = data.get_nodata_value()[0]
 
 
+
     objSize = len(data.extract_epsg_code()) # time dimension for list
 
     # initialize a mat to store files in during the loop and one to store the modification
     dataMat = [[0] * objSize for i in range(2)]
-
 
     # create a list of rasters in first column
     for i in range(objSize):
@@ -48,8 +48,11 @@ def raster_align(data=None, resolution=None, SRS=None, noneVal=None):
         dataMat[1][i] = gdal.Warp('', dataMat[0][i], targetAlignedPixels=True, dstSRS=SRS_code, format='VRT',
         xRes=resolution, yRes=-resolution, dstNodata=noneVal) # format='MEM'
 
-    # make a barracuda object
+    #print((dataMat[1][0]).GetRasterBand(1).ReadAsArray())
+    # make a cube object
     outObj = file_object(dataMat[1])
+
+
 
     return outObj
 ######################################################################################################################

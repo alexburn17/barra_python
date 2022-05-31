@@ -5,19 +5,18 @@ from barracuda.objects.interumCube import interum_cube
 
 
 ########################################################################################################################
-def cube_time(start=None, length=None, scale=None):
+def cube_time(start=None, length=None, scale=None, skips = 1):
 
     if scale == "year":
-
-        dates = pd.date_range(start, periods=length, freq="Y").tolist()
+        skips = str(skips) + "Y"
 
     if scale == "month":
-
-        dates = pd.date_range(start, periods=length, freq="M").tolist()
+        skips = str(skips) + "M"
 
     if scale == "day":
+        skips = str(skips) + "D"
 
-        dates = pd.date_range(start, periods=length, freq="D").tolist()
+    dates = pd.date_range(start, periods=length, freq=skips).tolist()
 
     out = pd.to_datetime(dates)
 
