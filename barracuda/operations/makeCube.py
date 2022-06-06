@@ -8,7 +8,7 @@ from itertools import accumulate
 import string
 
 # todo: pass timeObj down to netcdf maker for if state
-def make_cube(data = None, fileName = None, organizeFiles="stack", varNames=None, timeObj=None):
+def make_cube(data = None, fileName = None, organizeFiles="stack", organizeBands="bandstotime", varNames=None, timeObj=None):
 
     if "file_object" in str(type(data)):
 
@@ -21,7 +21,8 @@ def make_cube(data = None, fileName = None, organizeFiles="stack", varNames=None
         # deal with no user defined time vector with both file structures
         if type(timeObj) == type(None):
 
-            if organizeFiles == "stack":
+            # set up time dimension
+            if organizeFiles == "stack" and organizeBands == "bandstotime":
                 time = np.arange(len(data.extract_time()[0]) * len(data.extract_time()))
             else:
                 time = np.arange(len(data.extract_time()[0]))
@@ -44,7 +45,7 @@ def make_cube(data = None, fileName = None, organizeFiles="stack", varNames=None
         dataSplit = split_list(input = tempMat, index = numBands)
 
         # if files are one variable to stack
-        if organizeFiles == "stack":
+        if organizeFiles == "stack" and organizeBands == "bandstotime":
 
             outMat = np.dstack(dataSplit[0]) # stack data arrays
             fullCube = gdal.BuildVRT("", dataList, separate=True) # make a virtual cube for vrt layers
@@ -52,10 +53,17 @@ def make_cube(data = None, fileName = None, organizeFiles="stack", varNames=None
             preCube = write_netcdf(cube=gdalCube, dataset=outMat, fileName=fileName, organizeFiles = "stack", timeObj = time) # make netcdf4 cube
             cubeObj = cube(preCube, fileStruc = "stack", timeObj=time) # make a cube object
 
+        # if files are multi variable to stack
+        if organizeFiles == "stack" and organizeBands == "bandstovar":
 
+            outMat = np.dstack(dataSplit[0]) # stack data arrays
+            fullCube = gdal.BuildVRT("", dataList, separate=True) # make a virtual cube for vrt layers
+            gdalCube = cube_meta(fullCube) # make gdal cube to query data and metadata
+            preCube = write_netcdf(cube=gdalCube, dataset=outMat, fileName=fileName, organizeFiles = "stack", timeObj = time) # make netcdf4 cube
+            cubeObj = cube(preCube, fileStruc = "stack", timeObj=time) # make a cube object
 
         # if files are each one variable
-        if organizeFiles == "filestovar":
+        if organizeFiles == "filestovar" and organizeBands == "bandstotime":
 
             # merge data and metadata
             metaDataMerge = merge_layers(metaDataSplit, raster=True)
@@ -73,7 +81,7 @@ def make_cube(data = None, fileName = None, organizeFiles="stack", varNames=None
             preCube = write_netcdf(cube=gdalCube[0], dataset=dataMerge, fileName=fileName, organizeFiles = "filestovar", vars=varNames, timeObj = time) # make netcdf4 cube
             cubeObj = cube(preCube, fileStruc = "filestovar", names=varNames, timeObj=time)
 
-
+    # if the object is already a cube and needs to be written back out
     else:
 
         time = data.extract_time()
@@ -111,11 +119,10 @@ def split_list(input, index):
 
 
 #################################################
+# helper function to merge virtual and data layers into a cube
 def merge_layers(data, raster=False):
 
     subCubeList = []
-
-
     for i in range(len(data)):
 
         if raster == False:

@@ -26,7 +26,6 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None
     crs = ds.createVariable('spatial_ref', 'i4')
     crs.spatial_ref = cube.spatial_reference()
 
-
     # each file is a variable
     ############################################################################################
     if organizeFiles == "filestovar":
@@ -35,7 +34,11 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None
 
             value = ds.createVariable(vars[i], 'f4', ('lat', 'lon', 'time',))
             value.code =  cube.extract_epsg_code()
-            value.missing = cube.get_nodata_value()
+
+            if cube.get_nodata_value() != None:
+                value.missing = cube.get_nodata_value()
+            else:
+                value.missing = -9999
 
             # is it a list of arrays or a dictionary (XARRAY)
             if "<class 'dict'>" in str(type(dataset)):
@@ -66,7 +69,10 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, vars=None, timeObj=None
 
         value = ds.createVariable('value', 'f4', ('lat', 'lon', 'time',))
         value.code =  cube.extract_epsg_code()
-        value.missing = cube.get_nodata_value()
+        if cube.get_nodata_value() != None:
+            value.missing = cube.get_nodata_value()
+        else:
+            value.missing = -9999
 
         # create the main variables
         ds.variables['value'][:] = dataset

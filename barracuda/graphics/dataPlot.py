@@ -29,11 +29,16 @@ def plot_cube(cube, type="space", variable = None, summary="mean", showPlot = Tr
     if type == "space":
 
         dfPlot = dfPlot.where(dfPlot != cube.get_nodata_value())
+
         dfPlot.insert(loc=0, column='timeChar', value = dfPlot["time"].astype(str))
         time = dfPlot["timeChar"]
         maxVal = np.nanmax(df["value"])
 
         out = dfPlot
+
+        coords = cube.upper_left_corner()
+
+        print(coords)
 
         # plot the map
         fig = px.scatter_mapbox(dfPlot, lat='lat',
@@ -44,7 +49,7 @@ def plot_cube(cube, type="space", variable = None, summary="mean", showPlot = Tr
                                     color_continuous_scale="Viridis",
                                     opacity=0.5,
                                 )
-        fig.update_layout(mapbox_style="carto-darkmatter", mapbox_zoom=4.5, mapbox_center = {"lat": 43, "lon": -74},)
+        fig.update_layout(mapbox_style="carto-darkmatter", mapbox_zoom=4.5, mapbox_center = {"lat": 52, "lon": 4},)
         fig.update_layout(margin={"r":0,"t":0,"l":20,"b":0},
             plot_bgcolor="#252e3f",
             paper_bgcolor="#252e3f",
