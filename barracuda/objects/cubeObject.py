@@ -94,7 +94,7 @@ class cube(object):
         return out
     def get_raster_data(self, variables=None):
 
-        if self.fileStruc == "stack":
+        if self.fileStruc == "filestotime":
             out = self.cubeObj.variables[self.ind][:]
 
             outMat = xr.DataArray(data=out, dims=["lat", "lon", "time"], coords=dict(

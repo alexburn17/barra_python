@@ -44,11 +44,9 @@ ds = read_data(data)
 #yearObj = cube_time(start="2000", length=202, scale = "day")
 
 # make the alinged file object into a cube with a time element (writes the new file to disk)
-ds = make_cube(data = ds, fileName = "test1.nc4", organizeFiles = "stack", organizeBands="bandstotime") # timeObj = yearObj
+ds = make_cube(data = ds, fileName = "test1.nc4", organizeFiles = "filestotime", organizeBands="bandstotime") # timeObj = yearObj
 
-# print(ds.get_raster_data())
-# print(ds.extract_epsg_code())
-
+print(ds.get_raster_data())
 # plt.imshow(ds.get_raster_data()[:,:,0])
 # plt.show()
 
