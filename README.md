@@ -1,25 +1,25 @@
 
 
-![Barracuda logo](/Users/pburnham/Desktop/barracudaDocumentation/barraLogo.jpg)
+![Spacetime logo](/Users/pburnham/Desktop/barracudaDocumentation/barraLogo.jpg)
 
 
 -----------------
 
-# barracuda: A user-friendly tool for working with spatiotemporal data.   
+# spacetime: A user-friendly tool for working with spatiotemporal data.   
 
-## About barracuda
+## About spacetime
 
-The main objective of the barracuda python is to make tasks like loading, rescaling, merging, and conducting mathmatical operations on spatiotemporal (or other D-dimensional data sets) easier for the user by providing a set of concise yet powerful functions. Barracuda opperations utilize a cube-like structure for all data sets that makes storing and manipulating large D-dimensional datasets more efficient. For scientists working with spatiotemporal data (such as climate or weather data sets) barracuda is an ideal platform that allows the user to focus on the science rather than the coding.
+The main objective of the spacetime python library is to make tasks like loading, rescaling, merging, and conducting mathmatical operations on spatiotemporal (or other D-dimensional data sets) easier for the user by providing a set of concise yet powerful functions. spacetime opperations utilize a cube-like structure for all data sets that makes storing and manipulating large D-dimensional datasets more efficient. For scientists working with spatiotemporal data (such as climate or weather data sets) spacetime is an ideal platform that allows the user to focus on the science rather than the coding.
 
 ## Main Functionality
-Barracuda is in the beta stage (version number = 0.0.1) and additional functionality will be added on a regular basis. The current functionality of barracuda is below:
+spacetime is in the beta stage (version number = 0.0.1) and additional functionality will be added on a regular basis. The current functionality of spacetime is below:
 
 - raster_align: aligns a set of raster file to a common grid size and EPSG code.
 - raster_trim: Trims a set of raster files to the largest common bounding box.
 - get_coords: Returns an array of the coordinates (latidute and longitude) for any raster file type.
-- cuberator: Writes a barracuda dataset to a specified file type.
+- cuberator: Writes a spacetime dataset to a specified file type.
 - cube_smasher: Takes a set of raster files or D-dimensional arrays, scales them to a common scale and conducts a user defined mathmatical operation or  function call.
-- visulize: takes a barracuda data set and plots a series of basic figures.
+- visulize: takes a spacetime data set and plots a series of basic figures.
 
 ## A Simple Example
 
@@ -54,24 +54,24 @@ The function returns the new cube data set as a numpy array as well as the latit
 
 ## Documentation
 
-The full documentation for this library may be found at https://biobarricuda.com/software/barracuda-documentation
+The full documentation for this library may be found at https://biobarricuda.com/software/spacetime-documentation
 
 
 ## Dependancies
 
-- Barracuda relies on the Python bindings of GDAL for most of its geographic rescalling functionality.
-- Barracuda ustilizes the netCDF4 library for storing and passing data sets between functions.
+- spacetime relies on the Python bindings of GDAL for most of its geographic rescalling functionality.
+- spacetime ustilizes the netCDF4 library for storing and passing data sets between functions.
 
 
 ## Installation
 
-The source code may be found on Github at (my github repo for barracuda)
+The source code may be found on Github at (my github repo for spacetime)
 
-The latest version of barracuda may be installed from the [Python
+The latest version of spacetime may be installed from the [Python
 Package Index (PyPI)](https://pypi.org/project/pandas).
 
 ```sh
-pip install barracuda
+pip install spacetime
 ```
 
 

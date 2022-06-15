@@ -1,9 +1,9 @@
 from setuptools import setup
 
 setup(
-    name='barracuda',
+    name='spacetime',
     version='0.0.1',
-    packages=['barracuda_python'],
+    packages=['spacetime_python'],
     url='biobarracuda.com',
     license='GNU GPLv3',
     author='P. A. Burnham et al.',
