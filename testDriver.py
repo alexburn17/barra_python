@@ -61,13 +61,13 @@ t=plot_cube(cube=x, variable="B", type="space", summary = "max", showPlot = True
 df = cube_to_dataframe(cube=x)
 
 # write out our final cube as a .cd4 file
-ds = make_cube(data = x, fileName = "testCube.nc4")
+#ds = make_cube(data = x, fileName = "testCube.nc4")
 
 # pull in the file name of our newly created cube
-newCube = "/Users/pburnham/Documents/GitHub/barra_python/testCube.nc4"
+#newCube = "/Users/pburnham/Documents/GitHub/barra_python/testCube.nc4"
 
 # load the cube object back in
-ds = load_cube(file = newCube)
+#ds = load_cube(file = newCube)
 
 
 
