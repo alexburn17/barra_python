@@ -7,9 +7,17 @@ from spacetime.operations.makeCube import make_cube
 from spacetime.operations.loadCube import load_cube
 from spacetime.graphics.dataPlot import plot_cube
 from spacetime.operations.time import cube_time, return_time, scale_time, select_time
-from spacetime.operations.cubeToDataframe import cube_to_dataframe
 import matplotlib.pyplot as plt
+from spacetime.operations.cubeToDataframe import cube_to_dataframe
+import glob
 
+from osgeo import gdal
+import numpy as np
+from datetime import datetime, timedelta
+import pandas as pd
+import netCDF4 as nc
+import xarray as xr
+import re
 
 # read in data set
 ########################################################################################################################
@@ -17,13 +25,11 @@ import matplotlib.pyplot as plt
 file1 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_1km.tif"
 file2 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_10km.tif"
 
-data = ['/Users/pburnham/Documents/GitHub/barra_python/sample.tif', '/Users/pburnham/Documents/GitHub/barra_python/sample.tif']
 
-#data = [file2, file2]
+data = [file2, file2]
 
 # read data from list of files and make a spaceTime file object
 ds = read_data(data)
-
 ##########################################################################
 
 # align the rasters to the same epsg codes and grid size
@@ -32,42 +38,53 @@ newObj = raster_align(data=ds)
 # trim the rasters to the same greatest common bounding box
 trimmed = raster_trim(newObj)
 
-# create spacetime time object5
-yearObj = cube_time(start="2000", length=6, scale = "month")
+# create spacetime time object
+yearObj = cube_time(start="2000-12-31", length=101, scale = "month")
+
 
 # make the alinged file object into a cube with a time element (writes the new file to disk)
-ds = make_cube(data = ds, fileName = "test1.nc4", organizeFiles = "filestotime", organizeBands="bandstotime", timeObj = yearObj)
+ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestovar", organizeBands = "bandstotime", timeObj = yearObj) #varNames=names
 
-#print(ds.get_raster_data())
-# plt.imshow(ds.get_raster_data()[:,:,0])
-# plt.show()
-
-# scale time does basic temporal summary (here we are doing monthly means)
-x = scale_time(cube=ds, scale="year", method="mean")
-
-# selects ranges of time and/or slices at different scales
-# here we extract aprils between '2000-02-29' and '2000-04-30'
-#y = select_time(cube=x, range=['2000-02-29', '2000-04-30'], scale = "month", element=4)
-
-# cube smasher does mathmatical/function operations on a cube or cubes (times 5)
-answer = cube_smasher(eq = "a * c", a = x, c = 5, parentCube = x)
+# sub = select_time(cube=ds, range=['2000-12-31', '2010-12-31'])
+#
+# test = make_cube(data = sub, fileName = "testCube.nc4")
+#
+# newtest = load_cube(file = "testCube.nc4")
+#
+# print(newtest.get_raster_data())
 
 
-# plot the cube and output the data set in dataframe format that made the plot
-#t=plot_cube(cube=ds, variable="B", type="space", summary = "max", showPlot = True)
 
-# convert a cube into a dataframe
-df = cube_to_dataframe(cube=answer)
-print(df)
+# #answer = cube_smasher(function=np.max, parentCube = ds, a=[ds,ds],axis=0)
+# answer = cube_smasher(eq = "a * c", a = ds, c = 5, parentCube = ds)
+#
+# print(answer.get_raster_data())
 
-# write out our final cube as a .cd4 file
-#ds = make_cube(data = x, fileName = "testCube.nc4")
+# # scale time does basic temporal summary (here we are doing monthly means)
+# x = scale_time(cube=ds, scale="month", method="mean")
+#
+# # selects ranges of time and/or slices at different scales
+# # here we extract aprils between '2000-02-29' and '2000-04-30'
+# y = select_time(cube=x, range=['2000-02-29', '2000-04-30'], scale = "month", element=4)
+#
+# # cube smasher does mathmatical/function operations on a cube or cubes (times 5)
+# answer = cube_smasher(eq = "a * c", a = y, c = 5, parentCube = y)
+#
+# # plot the cube and output the data set in dataframe format that made the plot
+plot_cube(cube=ds, variable="1", type="time_series", summary = "max", showPlot = True)
 
-# pull in the file name of our newly created cube
-#newCube = "/Users/pburnham/Documents/GitHub/barra_python/testCube.nc4"
-
-# load the cube object back in
-#ds = load_cube(file = newCube)
+# # convert a cube into a dataframe
+# df = cube_to_dataframe(cube=ds)
+# print(df)
+#
+# # write out our final cube as a .cd4 file
+# #ds = make_cube(data = x, fileName = "testCube.nc4")
+#
+# # pull in the file name of our newly created cube
+# #newCube = "/Users/pburnham/Documents/GitHub/barra_python/testCube.nc4"
+#
+# # load the cube object back in
+# #ds = load_cube(file = newCube)
 
 
 

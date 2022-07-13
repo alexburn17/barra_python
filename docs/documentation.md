@@ -6,7 +6,7 @@
 
 # Spacetime Documentation
 
-The main objective of the spacetime python is to make tasks like loading, rescaling, merging, and conducting mathmatical operations on spatiotemporal (or other D-dimensional data sets) easier for the user by providing a set of concise yet powerful functions. Spacetime opperations utilize a cube-like structure for all data sets that makes storing and manipulating large D-dimensional datasets more efficient. For scientists working with spatiotemporal data (such as climate or weather data sets) barracuda is an ideal platform that allows the user to focus on the science rather than the coding. Barracuda is in the beta stage (version number = 0.0.1) and additional functionality will be added on a regular basis. The current functionality of barracuda is below:
+The main objective of the spacetime python is to make tasks like loading, rescaling, merging, and conducting mathmatical operations on spatiotemporal (or other D-dimensional data sets) easier for the user by providing a set of concise yet powerful functions. Spacetime opperations utilize a cube-like structure for all data sets that makes storing and manipulating large D-dimensional datasets more efficient. For scientists working with spatiotemporal data (such as climate or weather data sets) spacetime is an ideal platform that allows the user to focus on the science rather than the coding. Spacetime is in the beta stage (version number = 0.0.1) and additional functionality will be added on a regular basis. The current functionality of spacetime is below:
 
 
 ## Spacetime Objects:
@@ -92,15 +92,17 @@ ds = read_data(data=rasterList)
 
 ```
 
-### `make_cube(data, outFile)`
+### `make_cube(data = None, fileName = None, organizeFiles="filestotime", organizeBands="bandstotime", varNames=None, timeObj=None)`
 * **Functionality:** Writes input objects as a cd4 file to disk and returns a virtualized cube object. **Note: for larger datasets, the writing of the cube to disk may take a few minutes**
 * **Input:** data = file object or cube object
 * **Output:** cube object
 * **Additional Arguments:**
 	* **outFile** = (char) name of outfile with prefered supported extension. 
 	* **organizeFiles** = how files are organized in cube (chr).
-		* "stack" stacks all files along the time dimension
-		* "filestovar" creates a higher dimensional cube where each cube is a different variable. 	
+		* "filestotime" stacks all files along the time dimension
+		* "filestovar" creates a higher dimensional cube where each cube is a different variable and time are bands within each raster. 	* **organizeBands** = how bands are treated when assembling the cube (chr).
+		* "bandstotime" = bands are a time dimension
+		* "bandstovar" = bands are variables
 	* **varNames** = a list of character strings that are the variable names for each file if the "filestovar" option is selected 
 	* **timeObj** = A time object created by `cube_time()` of the desired time length. If not specified, time defaults to integers 0 to length of cube stack.
 * Example function call:
