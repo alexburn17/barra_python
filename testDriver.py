@@ -10,7 +10,6 @@ from spacetime.operations.time import cube_time, return_time, scale_time, select
 import matplotlib.pyplot as plt
 from spacetime.operations.cubeToDataframe import cube_to_dataframe
 import glob
-
 from osgeo import gdal
 import numpy as np
 from datetime import datetime, timedelta
@@ -25,25 +24,48 @@ import re
 file1 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_1km.tif"
 file2 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_10km.tif"
 
-
-data = [file2, file2]
+data = [file1, file2]
 
 # read data from list of files and make a spaceTime file object
 ds = read_data(data)
 ##########################################################################
 
 # align the rasters to the same epsg codes and grid size
-newObj = raster_align(data=ds)
+newObj = raster_align(data=ds, resolution = "min", algorithm="sum")
 
 # trim the rasters to the same greatest common bounding box
-trimmed = raster_trim(newObj)
+trimmed = raster_trim(newObj, method = "intersection") # lr = [-73, 25], ul = [-100, 60]
 
 # create spacetime time object
-yearObj = cube_time(start="2000-12-31", length=101, scale = "month")
-
+yearObj = cube_time(start = "2000-12-31", length = 101, scale = "month")
 
 # make the alinged file object into a cube with a time element (writes the new file to disk)
-ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestovar", organizeBands = "bandstotime", timeObj = yearObj) #varNames=names
+ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestovar", organizeBands = "bandstotime", timeObj = yearObj)
+
+# # plot the cube and output the data set in dataframe format that made the plot
+plot_cube(cube=ds, variable="1", type="space", summary = "max", showPlot = True)
+
+
+
+
+#print(ds.get_raster_data())
+
+#answer = cube_smasher(eq = "a * c", a = ds, c = 5, parentCube = ds)
+#answer = cube_smasher(function = np.nanmean, parentCube = ds, a = [ds, ds], axis = 0)
+
+# print(answer.get_raster_data())
+
+
+
+
+
+
+
+
+
+
+
+
 
 # sub = select_time(cube=ds, range=['2000-12-31', '2010-12-31'])
 #
@@ -71,7 +93,7 @@ ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestova
 # answer = cube_smasher(eq = "a * c", a = y, c = 5, parentCube = y)
 #
 # # plot the cube and output the data set in dataframe format that made the plot
-plot_cube(cube=ds, variable="1", type="time_series", summary = "max", showPlot = True)
+#plot_cube(cube=ds, variable="1", type="time_series", summary = "max", showPlot = True)
 
 # # convert a cube into a dataframe
 # df = cube_to_dataframe(cube=ds)
