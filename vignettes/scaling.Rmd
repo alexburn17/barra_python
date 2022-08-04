@@ -15,7 +15,7 @@ Author: P. Alexander Burnham
 library(reticulate)
 
 # activate environment
-use_condaenv(condaenv = "barra_python", conda = "auto", required = FALSE)
+use_condaenv(condaenv = "myCondaEnvironment", conda = "auto", required = TRUE)
 
 ```
 
@@ -30,6 +30,7 @@ print(platform.python_version())
 
 
 ```{python, include=F}
+
 from spacetime.input.readData import read_data
 from spacetime.scale.rasterAlign import raster_align
 from spacetime.scale.rasterTrim import raster_trim
