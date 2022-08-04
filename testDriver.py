@@ -43,7 +43,7 @@ yearObj = cube_time(start = "2000-12-31", length = 101, scale = "month")
 ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestovar", organizeBands = "bandstotime", timeObj = yearObj)
 
 # # plot the cube and output the data set in dataframe format that made the plot
-plot_cube(cube=ds, variable="1", type="space", summary = "max", showPlot = True)
+#plot_cube(cube=ds, variable="1", type="space", summary = "max", showPlot = True)
 
 
 
@@ -53,7 +53,7 @@ plot_cube(cube=ds, variable="1", type="space", summary = "max", showPlot = True)
 #answer = cube_smasher(eq = "a * c", a = ds, c = 5, parentCube = ds)
 #answer = cube_smasher(function = np.nanmean, parentCube = ds, a = [ds, ds], axis = 0)
 
-# print(answer.get_raster_data())
+print(answer.get_raster_data())
 
 
 
