@@ -15,7 +15,7 @@ Author: P. Alexander Burnham
 library(reticulate)
 
 # activate environment
-use_condaenv(condaenv = "myCondaEnvironment", conda = "auto", required = TRUE)
+use_condaenv(condaenv = "myCondaEnvironment", conda = "auto", required = FALSE)
 
 ```
 
@@ -30,7 +30,6 @@ print(platform.python_version())
 
 
 ```{python, include=F}
-
 from spacetime.input.readData import read_data
 from spacetime.scale.rasterAlign import raster_align
 from spacetime.scale.rasterTrim import raster_trim
@@ -41,7 +40,10 @@ from spacetime.operations.loadCube import load_cube
 from spacetime.graphics.dataPlot import plot_cube
 from spacetime.operations.time import cube_time, return_time, scale_time, select_time
 from spacetime.operations.cubeToDataframe import cube_to_dataframe
+
+import matplotlib.pyplot as plt
 ```
+
 
 ### Loading file names and creating a file object
 Let's load two rasters of data from India. We can then load the data up as a file object and compare some attributes between them.
@@ -64,12 +66,11 @@ ds.get_raster_dimensions()
 # check pixel size
 ds.pixel_size()
 
-# check no data vlaues
+# check no data values
 ds.get_nodata_value()
 ```
 Let's plot the two files and compare them.
 ```{python}
-import matplotlib.pyplot as plt
 
 # Get the array data
 arrays = ds.get_raster_data()
@@ -118,22 +119,51 @@ plt.imshow(scaledArray[1], vmin=0, vmax=100)
 plt.show()
 ```
 
+
+### Upscaling and downscaling rasters automatically 
+
+Let's upsale the lower resolution raster using the default nearest r algorithm 
+```{python}
+# finest grain resolution
+alignedDS_max = raster_align(data=ds, resolution="max")
+alignedDS_max.pixel_size()
+
+# plot the file
+scaledArray_max = alignedDS_max.get_raster_data()
+plt.imshow(scaledArray_max[1], vmin=0, vmax=100)
+plt.show()
+```
+
+Next we will downscale the higher resolution image using the "min" option using the same algorithm
+```{python}
+# coarse resolution
+alignedDS_min = raster_align(data=ds, resolution="min")
+alignedDS_min.pixel_size()
+
+# plot the file
+scaledArray_min = alignedDS_min.get_raster_data()
+plt.imshow(scaledArray_min[0], vmin=0, vmax=17)
+plt.show()
+```
+
 ### Cropping file objects
-We can see now that the only difference is the extent of the files. The first file covers more surface area of the globe. Lets crop the files to have the same greatest common bounding box.
+
+**Intersection** We can see now that the only difference is the extent of the files. The first file covers more surface area of the globe. Lets crop the files to have the same greatest common bounding box, (intersection).
 ```{python}
 # trim the file object
-trimmedDS = raster_trim(alignedDS)
+trimmedDS_intersection = raster_trim(alignedDS, method = "intersection")
 ```
+
 ```{python}
 # lets compare the dimensions of the new objects
-trimmedDS.get_raster_dimensions()
+trimmedDS_intersection.get_raster_dimensions()
 
 ```
 
 Comparing the plotted images reveals that the files are now propperly aligned and trimmed
 ```{python}
 # get data
-trimmedArray = trimmedDS.get_raster_data()
+trimmedArray = trimmedDS_intersection.get_raster_data()
 
 # plot file 1
 plt.imshow(trimmedArray[0], vmin=0, vmax=17)
@@ -144,6 +174,81 @@ plt.imshow(trimmedArray[1], vmin=0, vmax=100)
 plt.show()
 ```
 
+**Union** We can also chose to crop the files so that no data are lost. However, no data values will populate the areas that do not exist on certain rasters. 
+
+```{python}
+# trim the file object
+trimmedDS_union = raster_trim(alignedDS, method = "union")
+```
+
+```{python}
+# lets compare the dimensions of the new objects
+trimmedDS_union.get_raster_dimensions()
+
+```
+Let's look at these new files which should have the larger extent
+```{python}
+# get data
+trimmedArray = trimmedDS_union.get_raster_data()
+
+# plot file 1
+plt.imshow(trimmedArray[0], vmin=0, vmax=17)
+plt.show()
+
+# plot file 2
+plt.imshow(trimmedArray[1], vmin=0, vmax=100)
+plt.show()
+```
+**Specified Points** We can also crop our files using user defined upper left and lower right coordinates. These are the mimum required values for specifying a bounding box.
+
+```{python}
+# trim the file object
+trimmedDS_box = raster_trim(alignedDS, method="corners", ul = [73, 25], lr = [81, 13])
+
+# get dimensions
+trimmedDS_box.get_raster_dimensions()
+
+
+```
+Let's look at these files, next.
+```{python}
+# get data
+trimmedArray = trimmedDS_box.get_raster_data()
+
+# plot file 1
+plt.imshow(trimmedArray[0], vmin=0, vmax=17)
+plt.show()
+
+# plot file 2
+plt.imshow(trimmedArray[1], vmin=0, vmax=100)
+plt.show()
+```
+**Shape Files** We can also use a shape file to crop these images. I am using the higher resolution cube and New Delhi's shape file.
+
+```{python}
+# trim the file object
+trimmedDS_shape = raster_trim(alignedDS_max, method="shape", shapeFile="demoData/DelhiShape/Districts.shp")
+
+# get dimensions
+trimmedDS_shape.get_raster_dimensions()
+
+
+```
+Let's plot the result if the shape file cropping method.
+```{python}
+# get data
+trimmedArray = trimmedDS_shape.get_raster_data()
+
+# plot file 1
+plt.imshow(trimmedArray[0], vmin=0, vmax=17)
+plt.show()
+
+# plot file 2
+plt.imshow(trimmedArray[1], vmin=0, vmax=100)
+plt.show()
+```
+
+
 ### Make a cube
 Now that we have cleaned data sets, we can assemble them into a cube as shown in the previous vignette. Lets start be creating a time object. `cube_time()` allows you to create a time vector that skips user-specified chunks of time using the skips arguemnt.
 ```{python}
@@ -153,7 +258,7 @@ yearObj = cube_time(start="1995", length=2, scale = "year", skips = 21)
 
 We will now create a cube by assigning files and bands to time.
 ```{python}
-cube = make_cube(data = trimmedDS, fileName = "indiaCube.nc4", organizeFiles = "filestotime", organizeBands="bandstotime", timeObj = yearObj)
+cube = make_cube(data = trimmedDS_shape, fileName = "indiaCube.nc4", organizeFiles = "filestotime", organizeBands="bandstotime", timeObj = yearObj)
 
 ```
 

@@ -33,10 +33,10 @@ ds = read_data(data)
 ##########################################################################
 
 # align the rasters to the same epsg codes and grid size
-newObj = raster_align(data=ds, resolution="max")
+newObj = raster_align(data=ds)
 
 # trim the rasters to the same greatest common bounding box
-trimmed = raster_trim(newObj,  method = "intersection") # method = "intersection", ul = None, lr = None, shapeFile = None
+trimmed = raster_trim(newObj)
 
 # create spacetime time object
 yearObj = cube_time(start="2000-12-31", length=101, scale = "month")
@@ -71,7 +71,7 @@ ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestova
 # answer = cube_smasher(eq = "a * c", a = y, c = 5, parentCube = y)
 #
 # # plot the cube and output the data set in dataframe format that made the plot
-#plot_cube(cube=ds, variable="1", type="time_series", summary = "max", showPlot = True)
+plot_cube(cube=ds, variable="1", type="time_series", summary = "max", showPlot = True)
 
 # # convert a cube into a dataframe
 # df = cube_to_dataframe(cube=ds)

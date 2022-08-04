@@ -16,8 +16,9 @@ Author: P. Alexander Burnham
 library(reticulate)
 
 # activate environment
-use_condaenv(condaenv = "myCondaEnvironment", conda = "auto", required = FALSE)
 
+#Sys.setenv(RETICULATE_PYTHON = "/opt/anaconda3/envs/myCondaEnvironment/bin/python")
+use_condaenv(condaenv = "myCondaEnvironment", conda = "auto", required = FALSE)
 ```
 
 
