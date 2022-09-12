@@ -15,7 +15,7 @@ Author: P. Alexander Burnham
 library(reticulate)
 
 # activate environment
-use_condaenv(condaenv = "myCondaEnvironment", conda = "auto", required = FALSE)
+use_condaenv(condaenv = "barra_python", conda = "auto", required = FALSE)
 
 ```
 
