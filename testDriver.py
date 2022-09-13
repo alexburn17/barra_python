@@ -22,13 +22,14 @@ import re
 # read in data set
 ########################################################################################################################
 
+# # a list of paths to raster files
+#file1 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_1km.tif"
+#file2 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_10km.tif"
 
-# a list of paths to raster files
-file1 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_1km.tif"
-file2 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_10km.tif"
 
+#data = [file1, file2]
 
-data = [file2, file2]
+data = ["demoData/LULC_1995.tif", "demoData/India_cropped-area_1km_2016.tif"]
 
 # read data from list of files and make a spaceTime file object
 ds = read_data(data)
@@ -41,23 +42,16 @@ newObj = raster_align(data=ds)
 trimmed = raster_trim(newObj)
 
 # create spacetime time object
-yearObj = cube_time(start="2000-12-31", length=101, scale = "month")
-
+#yearObj = cube_time(start="2000-12-31", length=101, scale = "month")
 
 # make the alinged file object into a cube with a time element (writes the new file to disk)
-ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestovar", organizeBands = "bandstotime", timeObj = yearObj) #varNames=names
+ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestotime", organizeBands = "bandstovar") #varNames=names #timeObj = yearObj
 
 
-sub = select_time(cube=ds, range=['2000-12-31', '2010-12-31'])
-
-test = make_cube(data = sub, fileName = "testCube.nc4")
-
-newtest = load_cube(file = "testCube.nc4")
-
-print(newtest.get_raster_data())
+plot_cube(cube = ds)
 
 
-
+# timeObj = yearObj
 # #answer = cube_smasher(function=np.max, parentCube = ds, a=[ds,ds],axis=0)
 # answer = cube_smasher(eq = "a * c", a = ds, c = 5, parentCube = ds)
 #
