@@ -29,7 +29,7 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
             if organizeFiles == "filestovar" and organizeBands == "bandstotime":
                 time = np.arange(len(data.extract_time()[0]))
 
-        for i in range(len(data.extract_original_data())):
+        for i in range(len(data.extract_time())):
 
             tempArray = data.get_raster_data()[i]
             obj = data.extract_original_data()[i]
@@ -41,6 +41,7 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
             for j in range(bandNum):
                 # build vrt object
                 dataList.append(gdal.BuildVRT("", obj, bandList = [j+1]))
+
 
         # split meta data cube and data by number of bands
         metaDataSplit = split_list(input = dataList, index = numBands)
@@ -113,7 +114,6 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
         lon = data.get_longitude()
         array = data.get_raster_data()
         varNames = data.get_names()
-        print(time)
 
         if type(varNames) != type(None):
             preCube = write_netcdf(cube=data, dataset=array, fileName=fileName, organizeFiles = "filestovar",organizeBands="bandstotime", vars=varNames, timeObj = time) # make netcdf4 cube
