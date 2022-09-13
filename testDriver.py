@@ -45,10 +45,11 @@ trimmed = raster_trim(newObj)
 #yearObj = cube_time(start="2000-12-31", length=101, scale = "month")
 
 # make the alinged file object into a cube with a time element (writes the new file to disk)
-ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestotime", organizeBands = "bandstovar") #varNames=names #timeObj = yearObj
+ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestovar", organizeBands = "bandstotime") #varNames=names #timeObj = yearObj
 
 
-plot_cube(cube = ds)
+#plot_cube(cube = ds)
+print(ds.get_raster_data())
 
 
 # timeObj = yearObj

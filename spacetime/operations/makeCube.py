@@ -97,7 +97,7 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
             for i in range(len(metaDataMerge)):
                 gdalCube.append(cube_meta(metaDataMerge[i]))
 
-            # if no var names given generate letters A-Z
+            # if no var names given generate numbers
             if varNames == None:
                 names = list(range(len(gdalCube)))
                 varNames = list(map(str, names))
@@ -148,7 +148,7 @@ def split_list(input, index):
 def merge_layers(data, raster=False):
 
     subCubeList = []
-    for i in range(len(data)):
+    for i in range(len(data)): # nt len of data but time or vars?
 
         if raster == False:
 
