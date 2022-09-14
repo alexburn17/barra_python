@@ -62,12 +62,12 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
             outMat = np.dstack(dataSplit[0]) # stack data arrays
             numBands = int(outMat.shape[2]/len(time))
 
-            # if no var names given generate letters A-Z
+            # if no var names given generate number 0-N
             if varNames == None:
                 names = list(range(numBands))
                 varNames = list(map(str, names))
 
-            # create sub cubes for vrrt and array for each band variable
+            # create sub cubes for vrt and array for each band variable
             arrayCube = []
             gdalCube = []
 
@@ -90,8 +90,9 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
         if organizeFiles == "filestovar" and organizeBands == "bandstotime":
 
             # merge data and metadata
-            metaDataMerge = merge_layers(metaDataSplit, raster=True)
-            dataMerge = merge_layers(dataSplit, raster=False)
+            metaDataMerge = merge_layers(metaDataSplit, raster=True) 
+
+            dataMerge = merge_layers(tempMat, raster=False)
 
             # take each vrt object and make cube meta object
             gdalCube = []
@@ -152,7 +153,7 @@ def merge_layers(data, raster=False):
 
         if raster == False:
 
-            subCube = np.dstack(data[0][i])
+            subCube = np.dstack(data[i]) # these indexes are reversed between the two data sets
             subCube = np.moveaxis(subCube, 2, 0)
 
         if raster == True:
