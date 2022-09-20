@@ -249,31 +249,5 @@ class file_object(object):
 
 
 
-    def change_time(self, start, stop, interval):
-
-        for i in range(len(self.spacetimeObject[0])):
-
-            if isinstance(start, int) == True:
-                start = np.repeat(start, len(self.spacetimeObject[0]))
-            if isinstance(stop, int) == True:
-                stop = np.repeat(stop, len(self.spacetimeObject[0]))
-            if isinstance(interval, int) == True:
-                interval = np.repeat(interval, len(self.spacetimeObject[0]))
-
-            times = np.arange(start[i], stop[i], interval[i])
-
-            if len(times) == self.number_of_bands()[i]:
-
-                self.spacetimeObject[3][i] = times
-
-            else:
-
-                raise ValueError('length of time array does not equal the number of bands in the data set!')
-                quit() # exit program and display message when no file names provided
-
-
-
-
-
 
 
