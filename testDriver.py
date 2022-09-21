@@ -24,10 +24,10 @@ from itertools import accumulate
 ########################################################################################################################
 
 # a list of paths to raster files
-#file1 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_1km.tif"
-#file2 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_10km.tif"
-
-#data = [file1, file2]
+# file1 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_1km.tif"
+# file2 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_10km.tif"
+#
+# data = [file1, file2]
 
 data = ["demoData/LULC_1995.tif", "demoData/India_cropped-area_1km_2016.tif"]
 
@@ -48,3 +48,5 @@ trimmed = raster_trim(newObj)
 ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestovar", organizeBands = "bandstovar") #varNames=names #timeObj = yearObj
 
 #plot_cube(cube=ds, plot_type="timeseries")
+
+print(ds.get_raster_data())

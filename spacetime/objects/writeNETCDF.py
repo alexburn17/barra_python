@@ -28,7 +28,7 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, organizeBands, vars=Non
 
     # each file is a variable
     ############################################################################################
-    if organizeFiles == "filestovar" and organizeBands=="bandstotime" or organizeFiles == "filestotime" and organizeBands=="bandstovar":
+    if organizeFiles == "filestovar" or organizeBands=="bandstovar":
         
         for i in range(len(vars)):
 
@@ -66,7 +66,7 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, organizeBands, vars=Non
 
     # all files are times and must be stacked into one 3d cube
     ############################################################################################
-    if organizeFiles == "filestotime" and organizeBands =="bandstotime":
+    if organizeFiles == "filestotime" and organizeBands == "bandstotime":
 
         value = ds.createVariable('value', 'f4', ('lat', 'lon', 'time',))
         value.code =  cube.extract_epsg_code()
@@ -89,10 +89,6 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, organizeBands, vars=Non
             ds.variables['time'][:] = seconds
 
 
-    ############################################################################################
-    # if all bands and files are variables
-    if organizeFiles == "filestovar" and organizeBands == "bandstovar":
-        print("hey")
     ############################################################################################
 
     return ds

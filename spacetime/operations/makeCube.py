@@ -29,7 +29,7 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
             if organizeFiles == "filestovar" and organizeBands == "bandstotime":
                 time = np.arange(len(data.extract_time()[0]))
             if organizeFiles == "filestovar" and organizeBands == "bandstovar":
-                time = [1]
+                time = np.arange(1)
                 numVars = len(np.arange(len(data.extract_time()[0]) * len(data.extract_time())))
 
         for i in range(len(data.extract_time())):
@@ -56,6 +56,7 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
             outMat = np.dstack(tempMat) # stack data arrays
             fullCube = gdal.BuildVRT("", dataList, separate=True) # make a virtual cube for vrt layers
             gdalCube = cube_meta(fullCube) # make gdal cube to query data and metadata
+
             preCube = write_netcdf(cube=gdalCube, dataset=outMat, fileName=fileName, organizeFiles = "filestotime", organizeBands = "bandstotime", timeObj = time) # make netcdf4 cube
             cubeObj = cube(preCube, fileStruc = "filestotime", timeObj=time) # make a cube object
 
@@ -91,9 +92,10 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
         # if files are each one variable
         if organizeFiles == "filestovar" and organizeBands == "bandstovar":
 
+            outMat = np.dstack(tempMat) # stack data arrays
+
             # merge data and metadata
             metaDataMerge = merge_layers(metaDataSplit, raster=True)
-            dataMerge = merge_layers(tempMat, raster=False)
 
             # take each vrt object and make cube meta object
             gdalCube = []
@@ -105,17 +107,14 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
                 names = list(range(numVars))
                 varNames = list(map(str, names))
 
-            # stack the arrays
-            stacked = np.stack(dataMerge)
+            # add time dimension back in
+            outMat = np.expand_dims(outMat, axis=3)
 
-            #print(stacked[1,:,:,:].shape)
-
-            # change indexes
-            # Var, Lat, Lon, Time -> Time, Lat, Lon, Var
-            #arranged = np.moveaxis(stacked, [3,0], [0,3])
+            # arrange dims
+            arranged = np.moveaxis(outMat, 2, 0)
 
             #split into a list of arrays for each variable instead of for time
-            dataOut = split_list(stacked, [1]*len(varNames), squeeze = False)
+            dataOut = split_list(arranged, [1]*len(varNames), squeeze = False)
 
             preCube = write_netcdf(cube=gdalCube[0], dataset=dataOut, fileName=fileName, organizeFiles = "filestovar", organizeBands="bandstovar", vars=varNames, timeObj = time) # make netcdf4 cube
             cubeObj = cube(preCube, fileStruc = "filestovar", names=varNames, timeObj=time)
