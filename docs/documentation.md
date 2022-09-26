@@ -20,12 +20,12 @@ The main objective of the spacetime python is to make tasks like loading, rescal
 * `get_epsg_code()` - extracts spatial reference system EPSG code				
 * `get_units()`	- extracts units of spatial grid	
 * `get_UL_corner()`	- Extracts lat and long coords of the upper left corner	
-* `get_band_numbers()` - Extracts the number of bands		
+* `get_band_number()` - Extracts the number of bands		
 * `change_time(start, stop, interval)` - Changes the time values associated with bands
 	* start = (int or list)	of starting time/date/year 
 	* start = (int or list)	of ending time/date/year
 	* interval = (numeric) interval between times
-* `get_times()` - extracts time values (default = 0-N)		
+* `get_time()` - extracts time values (default = 0-N)		
 * `get_dims()` - Extracts raster x and y dimensions				
 * `get_nodata_value()` - returns no data values		
 * `get_data_array()` - get full raster data set as numpy array		
@@ -49,12 +49,12 @@ dataArray = ds.get_data_array()
 **Description:**  Cube objects are the main operational unit in the spacetime package. Cube objects are cleaned, aligned D-dimensioal cube-liek datasets that minamally contain a data cube, a time dimension, and latitude and longitude (y, x) dimensions. They are the output of the `make_cube()` function. Cube objects may be passed to functions like `cube_smasher()`, `cube_plotter()` etc. to be opperated on mathmatically or functionally and visulized.
 **General output of methods:** The associated value for the cube object as specified by the method.		
 
-* `get_GDAL_data()` - Extracts netCDF4 data object			
+* `get_GDAL_data()` - Extracts orignal data object			
 * `get_epsg_code()` - extracts spatial reference system EPSG code				
 * `get_units()`	- extracts units of spatial grid	
 * `get_UL_corner()`	- Extracts lat and long coords of the upper left corner	
-* `get_band_numbers()` - Extracts the number of bands		
-* `get_times()` - extracts time values
+* `get_band_number()` - Extracts the number of bands		
+* `get_time()` - extracts time values
 			
 * `get_dims()` - Extracts raster x and y dimensions				
 * `get_nodata_value()` - returns no data values		

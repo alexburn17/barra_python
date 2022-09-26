@@ -227,6 +227,12 @@ class file_object(object):
         return outList
 
 
+    def get_spatial_ref(self):
+        outList = []
+
+        out = self.cubeObj.variables["spatial_ref"]
+        return out
+
 
     def get_data_array(self):
 
