@@ -7,8 +7,8 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, organizeBands, vars=Non
 
     # inmtialize vars by creating dimensions
     time = ds.createDimension('time', len(timeObj)) # no time var in this case
-    lat = ds.createDimension('lat', cube.get_raster_dimensions()[1])
-    lon = ds.createDimension('lon', cube.get_raster_dimensions()[0])
+    lat = ds.createDimension('lat', cube.get_dims()[1])
+    lon = ds.createDimension('lon', cube.get_dims()[0])
 
     # create variables in the data set
     time = ds.createVariable('time', 'float64', ('time',))
@@ -17,14 +17,14 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, organizeBands, vars=Non
 
 
     #value.units = 'My Units'
-    lons.units = cube.extract_units()
-    lats.units = cube.extract_units()
+    lons.units = cube.get_units()
+    lats.units = cube.get_units()
 
 
-    ds.variables['lat'][:] = cube.get_latitude()
-    ds.variables['lon'][:] = cube.get_longitude()
+    ds.variables['lat'][:] = cube.get_lat()
+    ds.variables['lon'][:] = cube.get_lon()
     crs = ds.createVariable('spatial_ref', 'i4')
-    crs.spatial_ref = cube.spatial_reference()
+    crs.spatial_ref = cube.get_spatial_ref()
 
     # each file is a variable
     ############################################################################################
@@ -33,7 +33,7 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, organizeBands, vars=Non
         for i in range(len(vars)):
 
             value = ds.createVariable(vars[i], 'f4', ('lat', 'lon', 'time',))
-            value.code =  cube.extract_epsg_code()
+            value.code =  cube.get_epsg_code()
 
             if cube.get_nodata_value() != None:
                 value.missing = cube.get_nodata_value()
@@ -69,7 +69,7 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, organizeBands, vars=Non
     if organizeFiles == "filestotime" and organizeBands == "bandstotime":
 
         value = ds.createVariable('value', 'f4', ('lat', 'lon', 'time',))
-        value.code =  cube.extract_epsg_code()
+        value.code =  cube.get_epsg_code()
         if cube.get_nodata_value() != None:
             value.missing = cube.get_nodata_value()
         else:

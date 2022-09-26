@@ -49,4 +49,4 @@ ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestova
 
 #plot_cube(cube=ds, plot_type="timeseries")
 
-print(ds.get_raster_data())
+print(ds.get_data_array())

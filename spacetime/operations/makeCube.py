@@ -23,20 +23,20 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
 
             # set up time dimension
             if organizeFiles == "filestotime" and organizeBands == "bandstotime":
-                time = np.arange(len(data.extract_time()[0]) * len(data.extract_time()))
+                time = np.arange(len(data.get_time()[0]) * len(data.get_time()))
             if organizeFiles == "filestotime" and organizeBands == "bandstovar":
-                time = np.arange(len(data.extract_time()))
+                time = np.arange(len(data.get_time()))
             if organizeFiles == "filestovar" and organizeBands == "bandstotime":
-                time = np.arange(len(data.extract_time()[0]))
+                time = np.arange(len(data.get_time()[0]))
             if organizeFiles == "filestovar" and organizeBands == "bandstovar":
                 time = np.arange(1)
-                numVars = len(np.arange(len(data.extract_time()[0]) * len(data.extract_time())))
+                numVars = len(np.arange(len(data.get_time()[0]) * len(data.get_time())))
 
-        for i in range(len(data.extract_time())):
+        for i in range(len(data.get_time())):
 
-            tempArray = data.get_raster_data()[i]
-            obj = data.extract_original_data()[i]
-            bandNum = data.number_of_bands()[i]
+            tempArray = data.get_data_array()[i]
+            obj = data.get_GDAL_data()[i]
+            bandNum = data.get_band_number()[i]
 
             tempMat.append(tempArray)
             numBands.append(bandNum)
@@ -145,11 +145,11 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
     # if the object is already a cube and needs to be written back out
     else:
 
-        time = data.extract_time()
-        lat = data.get_latitude()
-        lon = data.get_longitude()
-        array = data.get_raster_data()
-        varNames = data.get_names()
+        time = data.get_time()
+        lat = data.get_lat()
+        lon = data.get_lon()
+        array = data.get_data_array()
+        varNames = data.get_var_names()
 
         if type(varNames) != type(None):
             preCube = write_netcdf(cube=data, dataset=array, fileName=fileName, organizeFiles = "filestovar",organizeBands="bandstotime", vars=varNames, timeObj = time) # make netcdf4 cube
