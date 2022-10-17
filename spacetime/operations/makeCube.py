@@ -8,7 +8,7 @@ from itertools import accumulate
 import string
 
 # todo: pass timeObj down to netcdf maker for if state
-def make_cube(data = None, fileName = None, organizeFiles="filestotime", organizeBands="bandstotime", varNames=None, timeObj=None):
+def make_cube(data = None, fileName = None, organizeFiles="filestotime", organizeBands="bandstotime", varNames=None, timeObj=None, inMemory = "auto"):
 
     if "file_object" in str(type(data)):
 
@@ -17,6 +17,7 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
         tempMat = []
         numBands = []
         time =  timeObj
+        sizes = data.get_file_size()
 
         # deal with no user defined time vector with both file structures
         if type(timeObj) == type(None):
@@ -58,7 +59,7 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
             gdalCube = cube_meta(fullCube) # make gdal cube to query data and metadata
 
             preCube = write_netcdf(cube=gdalCube, dataset=outMat, fileName=fileName, organizeFiles = "filestotime", organizeBands = "bandstotime", timeObj = time) # make netcdf4 cube
-            cubeObj = cube(preCube, fileStruc = "filestotime", timeObj=time) # make a cube object
+            cubeObj = cube(preCube, fileStruc = "filestotime", timeObj=time, inMemory = inMemory, fileSize = sizes) # make a cube object
 
         if organizeFiles == "filestotime" and organizeBands == "bandstovar":
 
@@ -87,7 +88,7 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
             dataOut = split_list(arranged, [1]*len(varNames), squeeze = True)
 
             preCube = write_netcdf(cube=gdalCube[0], dataset=dataOut, fileName=fileName, organizeFiles = "filestovar", organizeBands="bandstotime", vars=varNames, timeObj = time) # make netcdf4 cube
-            cubeObj = cube(preCube, fileStruc = "filestovar", names=varNames, timeObj=time)
+            cubeObj = cube(preCube, fileStruc = "filestovar", names=varNames, timeObj=time, inMemory = inMemory, fileSize = sizes)
 
         # if files are each one variable
         if organizeFiles == "filestovar" and organizeBands == "bandstovar":
@@ -117,7 +118,7 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
             dataOut = split_list(arranged, [1]*len(varNames), squeeze = False)
 
             preCube = write_netcdf(cube=gdalCube[0], dataset=dataOut, fileName=fileName, organizeFiles = "filestovar", organizeBands="bandstovar", vars=varNames, timeObj = time) # make netcdf4 cube
-            cubeObj = cube(preCube, fileStruc = "filestovar", names=varNames, timeObj=time)
+            cubeObj = cube(preCube, fileStruc = "filestovar", names=varNames, timeObj=time, inMemory = inMemory, fileSize = sizes)
 
 
         # if files are each one variable
@@ -140,7 +141,7 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
 
 
             preCube = write_netcdf(cube=gdalCube[0], dataset=dataMerge, fileName=fileName, organizeFiles = "filestovar", organizeBands="bandstotime", vars=varNames, timeObj = time) # make netcdf4 cube
-            cubeObj = cube(preCube, fileStruc = "filestovar", names=varNames, timeObj=time)
+            cubeObj = cube(preCube, fileStruc = "filestovar", names=varNames, timeObj=time, inMemory= inMemory, fileSize = sizes)
 
     # if the object is already a cube and needs to be written back out
     else:
@@ -150,14 +151,15 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
         lon = data.get_lon()
         array = data.get_data_array()
         varNames = data.get_var_names()
+        sizes = data.get_file_size()
 
         if type(varNames) != type(None):
             preCube = write_netcdf(cube=data, dataset=array, fileName=fileName, organizeFiles = "filestovar",organizeBands="bandstotime", vars=varNames, timeObj = time) # make netcdf4 cube
-            cubeObj = cube(preCube, fileStruc = "filestovar", names=varNames, timeObj=time)
+            cubeObj = cube(preCube, fileStruc = "filestovar", names=varNames, timeObj=time, fileSize = sizes)
 
         else:
             preCube = write_netcdf(cube=data, dataset=array, fileName=fileName, organizeFiles = "filestotime", organizeBands="bandstotime" ,timeObj = time) # make netcdf4 cube
-            cubeObj = cube(preCube, fileStruc = "filestotime", timeObj=time)
+            cubeObj = cube(preCube, fileStruc = "filestotime", timeObj=time, inMemory = inMemory, fileSize = sizes)
 
 
     return cubeObj

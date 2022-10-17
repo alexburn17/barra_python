@@ -60,7 +60,7 @@ def raster_align(data=None, resolution="min", SRS=4326, noneVal=None, algorithm=
 
     #print((dataMat[1][0]).GetRasterBand(1).ReadAsArray())
     # make a cube object
-    outObj = file_object(dataMat[1])
+    outObj = file_object(dataMat[1], data.get_file_size())
 
 
 

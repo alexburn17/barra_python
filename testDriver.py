@@ -19,41 +19,72 @@ import netCDF4 as nc
 import xarray as xr
 import re
 from itertools import accumulate
+import tracemalloc
+
 
 # read in data set
 ########################################################################################################################
 
+#tracemalloc.start()
+
 # a list of paths to raster files
-#file1 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_1km.tif"
-# file2 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_10km.tif"
-#
-# data = [file1, file2]
+file1 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_1km.tif"
+file2 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_10km.tif"
 
-#data = ["demoData/LULC_1995.tif", "demoData/India_cropped-area_1km_2016.tif"]
-
-data = ["/Users/pburnham/Documents/geospatialData/dayl_1981.nc4", "/Users/pburnham/Documents/geospatialData/dayl_1982.nc4"]
+data = [file1, file2]
 
 # read data from list of files and make a spaceTime file object
 ds = read_data(data)
 ##########################################################################
 
-#print(ds.get_GDAL_data()[0].GetGeoTransform())
-
 # align the rasters to the same epsg codes and grid size
-newObj = raster_align(data=ds, resolution=0.08) #SRS=4326
+newObj = raster_align(data=ds, resolution = 0.08) #SRS=4326
 
 # trim the rasters to the same greatest common bounding box
 trimmed = raster_trim(newObj)
 
-
 # # create spacetime time object
-# #yearObj = cube_time(start="2000-12-31", length=101, scale = "month")
-
+yearObj = cube_time(start="2000-12-31", length=202, scale = "month")
 
 # make the alinged file object into a cube with a time element (writes the new file to disk)
-ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestotime", organizeBands = "bandstovar") #varNames=names #timeObj = yearObj
+ds = make_cube(data = trimmed, fileName = "test1.nc4", organizeFiles = "filestotime", organizeBands = "bandstotime") #varNames=names #timeObj = yearObj
 
-#print(ds.get_data_array())
+#x = load_cube("test1.nc4")
+
+#print(x.get_file_size())
+
+ds.get_data_array()
+
+
+
+
+
+
+# print(tracemalloc.get_traced_memory())
+#
+# tracemalloc.stop()
+
+
+
+
+# test time to run
+#
+# import time
+#
+# start = time.time()
+# x = ds.get_data_array()
+# end = time.time()
+# print(end - start)
+
+# (125873, 39228073) in mem
+
+
+
+
+
+
+
+
 
 
 
@@ -62,17 +93,14 @@ ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestoti
 
 #plt.show()
 
-#plot_cube(cube=ds, plot_type="timeseries")
+#plot_cube(cube=ds, plot_type="space")
 #
 # # print(ds.get_GDAL_data())
 
 
-
-
-
-
-
-
+########################################################################
+# Test Methods for Spacetime Objects
+########################################################################
 # print(ds.get_GDAL_data())
 # print(ds.get_units())
 # print(ds.get_band_number())
