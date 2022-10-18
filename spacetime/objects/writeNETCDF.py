@@ -15,11 +15,9 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, organizeBands, vars=Non
     lats = ds.createVariable('lat', 'f4', ('lat',))
     lons = ds.createVariable('lon', 'f4', ('lon',))
 
-
     #value.units = 'My Units'
     lons.units = cube.get_units()
     lats.units = cube.get_units()
-
 
     ds.variables['lat'][:] = cube.get_lat()
     ds.variables['lon'][:] = cube.get_lon()
@@ -45,7 +43,6 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, organizeBands, vars=Non
                 ds.variables[vars[i]][:] = dataset[vars[i]]
             else:
                 ds.variables[vars[i]][:] = dataset[i]
-
 
 
         if str(type(timeObj)) == "<class 'numpy.ndarray'>":

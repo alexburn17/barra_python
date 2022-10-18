@@ -30,30 +30,44 @@ import tracemalloc
 # a list of paths to raster files
 file1 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_1km.tif"
 file2 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_10km.tif"
+file3 = "/Users/pburnham/Documents/geospatialData/LULC_1985.tif"
 
-data = [file1, file2]
+data = [file3, file3]
 
 # read data from list of files and make a spaceTime file object
 ds = read_data(data)
 ##########################################################################
 
 # align the rasters to the same epsg codes and grid size
-newObj = raster_align(data=ds, resolution = 0.08) #SRS=4326
+newObj = raster_align(data=ds) #SRS=4326 resolution = 0.08
 
 # trim the rasters to the same greatest common bounding box
 trimmed = raster_trim(newObj)
 
 # # create spacetime time object
-yearObj = cube_time(start="2000-12-31", length=202, scale = "month")
+#yearObj = cube_time(start="2000-12-31", length=202, scale = "month")
 
 # make the alinged file object into a cube with a time element (writes the new file to disk)
-ds = make_cube(data = trimmed, fileName = "test1.nc4", organizeFiles = "filestotime", organizeBands = "bandstotime") #varNames=names #timeObj = yearObj
+ds = make_cube(data = trimmed, fileName = "test1.nc4", organizeFiles = "filestovar", organizeBands = "bandstotime") #varNames=names #timeObj = yearObj
+
+
+
+
+
+# import time
+# start = time.time()
+#
+# ds.get_data_array()
+#
+# end = time.time()
+# print(end - start)
+
 
 #x = load_cube("test1.nc4")
 
 #print(x.get_file_size())
 
-ds.get_data_array()
+#ds.get_data_array()
 
 
 
@@ -67,16 +81,13 @@ ds.get_data_array()
 
 
 
-# test time to run
-#
 # import time
-#
 # start = time.time()
-# x = ds.get_data_array()
+#
+#
 # end = time.time()
 # print(end - start)
 
-# (125873, 39228073) in mem
 
 
 
