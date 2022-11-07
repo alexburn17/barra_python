@@ -20,7 +20,7 @@ import xarray as xr
 import re
 from itertools import accumulate
 import tracemalloc
-
+import tqdm as tqdm
 
 # read in data set
 ########################################################################################################################
@@ -49,6 +49,80 @@ trimmed = raster_trim(newObj)
 
 # make the alinged file object into a cube with a time element (writes the new file to disk)
 ds = make_cube(data = trimmed, fileName = "test1.nc4", organizeFiles = "filestovar", organizeBands = "bandstotime") #varNames=names #timeObj = yearObj
+#
+#
+#
+#
+# ds = trimmed.get_GDAL_data()[0]
+# dims = trimmed.get_dims()
+# bands = trimmed.get_band_number()[0]
+#
+#
+#
+#
+#
+#
+# x_total,y_total=ds.RasterXSize,ds.RasterYSize
+#
+# n_chunks=100
+#
+# f = tb.openFile('myhdf.h5','w')
+# dataset = f.createCArray(f.root, 'mydata', atom=tb.Float32Atom(),shape=(3,y_total,x_total)
+#
+#
+# #prepare the chunk indices
+# x_offsets=linspace(0,x_total,n_chunks).astype(int)
+# x_offsets=zip(x_offsets[:-1],x_offsets[1:])
+# y_offsets=linspace(0,y_total,n_chunks).astype(int)
+# y_offsets=zip(y_offsets[:-1],y_offsets[1:])
+#
+# for x1,x2 in x_offsets:
+#     for y1,y2 in y_offsets:
+#         dataset[:,y1:y2,x1:x2]=ds.ReadAsArray(xoff=x1,yoff=y1,xsize=x2-x1, ysize=y2-y1)
+#
+#
+
+
+
+
+
+#rows, cols = dims[0][0], dims[0][1]
+#rows, cols = 40000, 40000
+
+#print(rows, cols)
+
+#arr = np.zeros((4, rows, cols))
+#band = ds.GetRasterBand(1)
+# xsize, ysize = band.XSize, band.YSize
+# x_edge, y_edge = int(xsize - cols + 1), int(ysize - rows + 1)
+
+
+
+
+#
+# x_extra, y_extra = int(x_edge%cols), int(y_edge%rows)
+#
+# print(x_extra)
+# print(y_extra)
+#
+#
+# for i in tqdm.tqdm(range(0, x_edge, cols)):
+#     for j in range(0, y_edge, rows):
+#
+#         #read dataset into pre-allocated array
+#         ds.ReadAsArray(i, j, cols, rows, arr)
+#
+#
+#
+
+
+
+
+
+
+
+
+
 
 
 

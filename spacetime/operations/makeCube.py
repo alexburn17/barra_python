@@ -26,10 +26,10 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
             # set up time dimension
             if organizeFiles == "filestotime" and organizeBands == "bandstotime":
                 time = np.arange(len(data.get_time()[0]) * len(data.get_time()))
-                index = time
+                index = len(time)
             if organizeFiles == "filestotime" and organizeBands == "bandstovar":
                 time = np.arange(len(data.get_time()))
-                index = time
+                index = len(time)
             if organizeFiles == "filestovar" and organizeBands == "bandstotime":
                 timeList = data.get_time()
                 time = np.arange(len(timeList[0]))
@@ -39,6 +39,8 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
                 time = np.arange(1)
                 numVars = len(np.arange(len(timeList[0]) * len(timeList)))
                 index = len(timeList)
+        else:
+            index = len(time)
 
         array = data.get_data_array()
 
@@ -193,8 +195,6 @@ def split_list(input, index, squeeze=False):
     else:
         out = [np.squeeze(input[x - y: x]) for x, y in zip(
             accumulate(index), index)]
-
-
 
     return out
 #################################################

@@ -257,7 +257,7 @@ class file_object(object):
                 tempMat.append(band)
 
                 end = time.time()
-                print(end - start)
+                #print(end - start)
 
             outMat = np.stack(tempMat, axis=2)
             outList.append(outMat)
@@ -266,15 +266,3 @@ class file_object(object):
 
 
 
-# rows, cols = 20000, 20000
-# arr = np.zeros((4, rows, cols))
-# band = ds.GetRasterBand(1)
-# xsize, ysize = band.XSize, band.YSize
-# x_edge, y_edge = int(xsize - cols + 1), int(ysize - rows + 1)
-# x_extra, y_extra = int(x_edge%cols), int(y_edge%rows)
-#
-# for i in tqdm(range(0, x_edge, cols)):
-#     for j in range(0, y_edge, rows):
-#
-#         #read dataset into pre-allocated array
-#         ds.ReadAsArray(i, j, cols, rows, arr)
