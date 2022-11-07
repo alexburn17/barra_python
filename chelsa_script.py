@@ -27,8 +27,12 @@ import glob
 
 # read in data set
 ########################################################################################################################
-path = "/Users/pburnham/Documents/geospatialData/chelsa_data/min_past/"
+path = "/Users/pburnham/Documents/geospatialData/chelsa_data/precip_past/"
 dataPaths = glob.glob(path+"*.tif")
+
+#file = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_10km.tif"
+
+#dataPaths = [file, file]
 
 # read data from list of files and make a spaceTime file object
 ds = read_data(dataPaths)
@@ -41,10 +45,11 @@ newObj = raster_align(data=ds, noneVal = 0) #SRS=4326 resolution = 0.0
 trimmed = raster_trim(newObj, method = "corners", ul = [-74, 48], lr = [-66, 42])
 #
 # # # create spacetime time object
-yearObj = cube_time(start="2030-1-31", length=12, scale = "month")
+#yearObj = cube_time(start="2000-1-31", length=202, scale = "year")
 
 # # make the alinged file object into a cube with a time element (writes the new file to disk)
-ds = make_cube(data = trimmed, fileName = "min_temp_past.nc4", organizeFiles = "filestotime", organizeBands = "bandstotime", timeObj = yearObj)
+ds = make_cube(data = trimmed, fileName = "test.nc4", organizeFiles = "filestotime", organizeBands = "bandstotime") #, timeObj = yearObj
 
-#plot_cube(cube=ds, plot_type="space")
+
+plot_cube(cube=ds, plot_type="space", show_plot=False)
 

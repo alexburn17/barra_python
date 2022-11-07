@@ -151,9 +151,8 @@ class cube(object):
 
         return outMat
 
-   def get_shapeval(self):
+    def get_shapeval(self):
 
-        ds = self.get_raster_data()
+        ds = self.get_data_array()
         shapeVal = len(ds.shape)
-
         return shapeVal

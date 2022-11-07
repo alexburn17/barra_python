@@ -58,7 +58,7 @@ def plot_cube(
         show_deviations: str = "all",
         deviation_coefficient: int = 1,
         show_trends: str = "updown",
-        histo_type: str = "value",
+        histo_type: str = "single",
         histo_highlight: str = 'variable',
         discrete_latlong_size: Union[int, float] = 10,
         bin_size: Union[int, float] = 100,
@@ -155,7 +155,7 @@ def plot_cube(
 
     input_validity = validate_inputs(df_plot,
                                      plot_type,
-                                     variable,
+                                     #variable,
                                      summary,
                                      show_avg,
                                      show_deviations,
@@ -184,7 +184,7 @@ def plot_cube(
 
         if show_plot:
             fig.show()
-
+    #print(variable)
     return fig
 ########################################################################################################################
 
@@ -198,7 +198,7 @@ def plot_spatial(cube, df) -> go.Figure:
     # Max value for legend
     max_val = np.nanmax(df["value"])
 
-    coords = cube.upper_left_corner()
+    coords = cube.get_UL_corner()
 
     fig = px.scatter_mapbox(
         df,
@@ -655,7 +655,7 @@ def make_bins(bin_size, bin_min, bin_max) -> Tuple[list, list]:
 def validate_inputs(
         df,
         plot_type,
-        variable,
+        #variable,
         summary,
         show_avg,
         show_deviations,
@@ -666,7 +666,7 @@ def validate_inputs(
 
     # Dictionary of valid parameter arguments
     valid_args = {
-        'variables': pd.unique(df['variables']),
+        #'variables': pd.unique(df['variables']),
         'plot_type': ['space', 'timeseries', 'control', 'histogram', 'box'],
         'summary': ['min', 'max', 'mean', 'median'],
         'show_avg': ['above', 'below', 'all', 'none'],
@@ -676,11 +676,11 @@ def validate_inputs(
         'histo_highlight': ['var', 'variable', 'variables', 'lat', 'latitude', 'lon', 'long', 'longitude', 'none'],
     }
 
-    # Variable selection
-    if variable not in valid_args['variables'] and variable is not None:
-        raise ValueError(
-            f"{variable} does not exist in the 'variables' field. Variables are: {valid_args['variables']}"
-        )
+#     # Variable selection
+#     if variable not in valid_args['variables'] and variable is not None:
+#         raise ValueError(
+#             f"{variable} does not exist in the 'variables' field. Variables are: {valid_args['variables']}"
+#         )
 
     # Plot type selection
     if plot_type not in valid_args['plot_type']:
