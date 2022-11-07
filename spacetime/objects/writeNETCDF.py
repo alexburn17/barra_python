@@ -55,7 +55,7 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, organizeBands, vars=Non
             timeObj = timeObj.to_numpy()
 
             timedelta = timeObj-timeObj[0]
-            seconds = timedelta.astype('timedelta64[s]').astype(np.int32)
+            seconds = np.divide(timedelta, 1e+9)
             ds.variables['time'][:] = seconds
 
     ############################################################################################
@@ -80,11 +80,10 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, organizeBands, vars=Non
         else:
             time.units = "seconds since " + str(timeObj.to_numpy()[0])
             timeObj = timeObj.to_numpy()
-
             timedelta = timeObj-timeObj[0]
-            seconds = timedelta.astype('timedelta64[s]').astype(np.int32)
-            ds.variables['time'][:] = seconds
+            seconds = np.divide(timedelta, 1e+9)
 
+            ds.variables['time'][:] = seconds
 
     ############################################################################################
 

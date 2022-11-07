@@ -18,4 +18,5 @@ def cube_to_dataframe(cube):
         df = ds.to_dataframe(name="value", dim_order=["lat", "lon", "time"])
         df = df.reset_index()
 
+
     return df

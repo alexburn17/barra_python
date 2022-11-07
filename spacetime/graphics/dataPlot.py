@@ -184,7 +184,7 @@ def plot_cube(
 
         if show_plot:
             fig.show()
-    #print(variable)
+
     return fig
 ########################################################################################################################
 
@@ -197,6 +197,7 @@ def plot_spatial(cube, df) -> go.Figure:
 
     # Max value for legend
     max_val = np.nanmax(df["value"])
+    min_val = np.nanmin(df["value"])
 
     coords = cube.get_UL_corner()
 
@@ -206,7 +207,7 @@ def plot_spatial(cube, df) -> go.Figure:
         lon='lon',
         color='value',
         animation_frame=time,
-        range_color=(0, max_val),
+        range_color=(min_val, max_val),
         color_continuous_scale='Viridis',
         opacity=0.5,
     )
@@ -226,7 +227,7 @@ def plot_spatial(cube, df) -> go.Figure:
 def plot_timeseries(df) -> go.Figure:
     time = df['timeChar']
 
-    if 'variables' in df.columns():
+    if 'variables' in df.columns:
         fig = px.line(df, x=time, y="value", color='variables')
     else:
         fig = px.line(df, x=time, y="value")
