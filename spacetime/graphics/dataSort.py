@@ -29,7 +29,6 @@ def organize_dataframe(cube, plot_type, variable, summary) -> pd.DataFrame:
     df_plot = df_temp.where(df_temp != cube.get_nodata_value())
     summ_df = pd.DataFrame
 
-
     if plot_type != 'space':
         if shape_val == 4:
             if summary == "mean":

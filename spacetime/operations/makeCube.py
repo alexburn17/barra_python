@@ -26,19 +26,19 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
             # set up time dimension
             if organizeFiles == "filestotime" and organizeBands == "bandstotime":
                 timeList = data.get_time()
-                time = np.arange(len(timeList[0]) * len(timeList))
+                time = np.arange(len(timeList[0]) * len(timeList)) + 1
                 index = len(timeList)
             if organizeFiles == "filestotime" and organizeBands == "bandstovar":
                 timeList = data.get_time()
-                time = np.arange(len(timeList))
+                time = np.arange(len(timeList)) + 1
                 index = len(timeList)
             if organizeFiles == "filestovar" and organizeBands == "bandstotime":
                 timeList = data.get_time()
-                time = np.arange(len(timeList[0]))
+                time = np.arange(len(timeList[0])) + 1
                 index = len(timeList)
             if organizeFiles == "filestovar" and organizeBands == "bandstovar":
                 timeList = data.get_time()
-                time = np.arange(1)
+                time = np.arange(1) + 1
                 numVars = len(np.arange(len(timeList[0]) * len(timeList)))
                 index = len(timeList)
         else:
