@@ -35,17 +35,29 @@ def cube_smasher(function = None, eq = None, parentCube = None, **kwarg):
 
     else:
         time = parentCube.get_time()
-        lon = parentCube.get_lat()
-        lat = parentCube.get_lon()
+        lon = parentCube.get_lon()
+        lat = parentCube.get_lat()
         variables = parentCube.get_var_names()
 
         c = np.where(parentCube.get_data_array() == parentCube.get_nodata_value(), parentCube.get_nodata_value(), y) #, parentCube.get_data_array(), y
 
-        y = xr.DataArray(data=c, dims=["variables" ,"lon", "lat", "time"], coords=dict(
-            variables = (["variables"], variables),
-            lon=(["lon"], lon),
-            lat=(["lat"], lat),
-            time=time))
+        dims = len(c.shape) # how many dimensions in array
+
+
+        if dims == 3:
+
+            y = xr.DataArray(data=c, dims=["time", "lat", "lon"], coords=dict(
+                lat=(["lat"], lat),
+                lon=(["lon"], lon),
+                time=time))
+
+        if dims > 3:
+
+            y = xr.DataArray(data=c, dims=["variables", "time", "lat", "lon"], coords=dict(
+                variables = (["variables"], variables),
+                lon=(["lon"], lon),
+                lat=(["lat"], lat),
+                time=time))
 
         out = interum_cube(cube = parentCube, array = y, structure = filestovar)
 
