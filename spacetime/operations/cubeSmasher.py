@@ -20,12 +20,11 @@ def cube_smasher(function = None, eq = None, parentCube = None, **kwarg):
                     kwarg[key][i] = kwarg[key][i].get_data_array()
         else:
             if "cube" in str(type(kwarg[key])):
-                kwarg[key] = kwarg[key].get_data_array()
+                kwarg[key] = kwarg[key].get_data_array().to_numpy()
 
     # do operations as below
     if function == None:
         y = eval(eq, kwarg)
-
 
     if eq == None:
         y = function(**kwarg)

@@ -28,11 +28,12 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, organizeBands, vars=Non
     ds.variables['lon'][:] = cube.get_lon()
     crs = ds.createVariable('spatial_ref', 'i4')
     crs.spatial_ref = cube.get_spatial_ref()
-    #print(crs.spatial_ref)
-    #print(lons.units)
+
 
     # each file is a variable
     ############################################################################################
+    numVars = len(dataset[0].shape)
+
     if organizeFiles == "filestovar" or organizeBands=="bandstovar":
         
         for i in range(len(vars)):
@@ -50,7 +51,10 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, organizeBands, vars=Non
             if "<class 'dict'>" in str(type(dataset)):
                 ds.variables[vars[i]][:] = np.moveaxis(dataset[vars[i]], 2, 0)
             else:
-                ds.variables[vars[i]][:] = np.moveaxis(dataset[i], 2, 0)
+                if numVars < 3:
+                    ds.variables[vars[i]][:] = dataset[i]
+                else:
+                    ds.variables[vars[i]][:] = np.moveaxis(dataset[i], 2, 0)
 
 
         if str(type(timeObj)) == "<class 'numpy.ndarray'>":

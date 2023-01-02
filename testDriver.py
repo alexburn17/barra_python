@@ -6,6 +6,7 @@ from spacetime.operations.cubeSmasher import cube_smasher
 from spacetime.operations.makeCube import make_cube
 from spacetime.operations.loadCube import load_cube
 from spacetime.graphics.dataPlot import plot_cube
+from spacetime.output.writeCSV import write_csv
 from spacetime.operations.time import cube_time, return_time, scale_time, select_time
 import matplotlib.pyplot as plt
 from spacetime.operations.cubeToDataframe import cube_to_dataframe
@@ -28,11 +29,9 @@ import tqdm as tqdm
 #tracemalloc.start()
 
 # a list of paths to raster files
-file1 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_1km.tif"
-file2 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_10km.tif"
-file3 = "/Users/pburnham/Documents/geospatialData/LULC_1985.tif"
+file1 = "/Users/pburnham/Documents/geospatialData/modal_switch_30km.tif"
 
-data = [file3, file3]
+data = [file1]
 
 # read data from list of files and make a spaceTime file object
 ds = read_data(data)
@@ -48,7 +47,22 @@ trimmed = raster_trim(newObj)
 #yearObj = cube_time(start="2000-12-31", length=202, scale = "month")
 
 # make the alinged file object into a cube with a time element (writes the new file to disk)
-ds = make_cube(data = trimmed, fileName = "test1.nc4", organizeFiles = "filestovar", organizeBands = "bandstotime") #varNames=names #timeObj = yearObj
+ds = make_cube(data = trimmed, fileName = "test1.nc4", organizeFiles = "filestotime", organizeBands = "bandstovar", varNames=["Total",
+"Transformative", "Incremental"])
+
+write_csv(ds, "crop switching.csv")
+
+#plot_cube(ds, plot_type="space", show_plot = True, summary = "mean")
+
+
+
+
+
+
+
+
+
+
 #
 #
 #
