@@ -21,6 +21,7 @@ import xarray as xr
 import os
 import glob
 import time as t
+from itertools import accumulate
 
 import warnings
 warnings.simplefilter(action='ignore', category=FutureWarning)
@@ -35,6 +36,16 @@ future_files = glob.glob(future_path+"*.tif")
 past_path = "/Users/pburnham/Documents/geospatialData/chelsa_data/tmax_day_2019/"
 past_files = glob.glob(past_path+"*.nc")
 
+
+
+
+
+
+
+
+
+
+start = t.time()
 
 # spacetime python
 ########################################################################################################################
@@ -65,9 +76,95 @@ delta_expand = expand_time(cube = delta, target_time = past.get_time(), starting
 future_est = cube_smasher(eq = "d + ps", parentCube = past, d = delta_expand, ps = past, fileName = "future_est.nc4") # create deltas
 
 
+end = t.time()
+print(end - start)
 
+
+
+
+start = t.time()
 # GDAL
 ########################################################################################################################
+
+# load gdal dataset
+clim_files = [] # list of datasets
+for file in future_files:
+    clim_files.append(gdal.Open(file))
+
+clim_files.append(gdal.Open(past_files[0])) # past data as last file in list
+
+# rescale data
+scaled_ds = []
+for file in clim_files:
+    scaled_ds.append(gdal.Warp('', file, targetAlignedPixels=True, dstSRS="EPSG:4326", format='VRT',
+    xRes=0.083333333, yRes=-0.083333333, resampleAlg="near"))
+
+# crop data
+trim_ds = []
+for ds in scaled_ds:
+    trim_ds.append(gdal.Translate('', ds, projWin = [-74, 48, -66, 42], format='VRT'))
+
+# extract time, lat, lon and data for each dataset
+
+# get lat and lon
+def lat_lon_extract(data):
+    # get geotrans data
+    ulx, xpix, xskew, uly, yskew, ypix  = data.GetGeoTransform()
+    # get lat and lon vectors
+    my=np.arange(start=0, stop=data.RasterYSize)
+    mx=np.arange(start=0, stop=data.RasterXSize)
+    latVec = np.multiply(my, ypix) + uly
+    lonVec = np.multiply(mx, xpix) + ulx
+    return latVec, lonVec
+
+lat_f, lon_f = lat_lon_extract(data = trim_ds[0]) # FUTURE
+lat_p, lon_p = lat_lon_extract(data = trim_ds[-1]) # PAST
+
+# get  future data
+tempMat = []
+for i in range(len(trim_ds)-1):
+    band = trim_ds[i].GetRasterBand(1).ReadAsArray()
+    tempMat.append(band)
+future_dat = np.stack(tempMat, axis=2)
+
+# get past data
+tempMat = []
+for i in range(trim_ds[-1].RasterCount):
+    band = trim_ds[-1].GetRasterBand(i+1).ReadAsArray()
+    tempMat.append(band)
+past_dat = np.stack(tempMat, axis=2)
+
+
+#days_of_month = [3, 3, 3, 3]
+days_of_month = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+running_month = list(accumulate(days_of_month[:-1]))
+
+
+split_month = np.split(ary = past_dat, indices_or_sections = running_month, axis=2)
+
+# calculate monthly averages
+monList = []
+for mat in split_month:
+    monList.append(mat.mean(axis=2))
+mon_mean = np.stack(monList, axis=2)
+
+# calculate delta
+delta = future_dat - mon_mean
+
+# expand delta
+outList = []
+for i in range(len(days_of_month)):
+    outList.append(np.tile(delta[:,:,i], (days_of_month[i], 1, 1)))
+expanded_delta = np.moveaxis(a = np.concatenate(outList, axis = 0), source = [0, 1, 2], destination = [2, 0, 1])
+
+# future estimate
+future_est = past_dat + expanded_delta
+
+
+end = t.time()
+print(end - start)
+
+# create nc4 file
 
 
 
