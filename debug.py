@@ -22,6 +22,9 @@ import os
 import glob
 import time as t
 from itertools import accumulate
+from datetime import datetime, timedelta
+from osgeo import osr
+
 
 import warnings
 warnings.simplefilter(action='ignore', category=FutureWarning)
@@ -161,10 +164,47 @@ expanded_delta = np.moveaxis(a = np.concatenate(outList, axis = 0), source = [0,
 future_est = past_dat + expanded_delta
 
 
+# create nc4 file
+times = np.arange(datetime(2019,1,1), datetime(2020,1,1), timedelta(days=1))
+seconds = (times-times[0])/1e+6
+
+ds = nc.Dataset("test.nc4", 'w', format='NETCDF4')
+
+# inmtialize vars by creating dimensions
+time = ds.createDimension('time', len(times)) # no time var in this case
+lat = ds.createDimension('lat', len(lat_p))
+lon = ds.createDimension('lon', len(lon_p))
+
+# create variables in the data set
+time = ds.createVariable('time', 'float64', ('time',))
+lats = ds.createVariable('lat', 'f4', ('lat',))
+lons = ds.createVariable('lon', 'f4', ('lon',))
+value = ds.createVariable('value', 'f4', ('time', 'lon', 'lat',))
+
+#value.units = 'My Units'
+lons.units = "degrees_east"
+time.units = "seconds since " + str(times[0])
+lons.standard_name = "longitude"
+lons.axis = "X"
+
+lats.units = "degrees_north"
+lats.standard_name = "latitude"
+lats.axis = "Y"
+
+ds.variables['lat'][:] = lat_p
+ds.variables['lon'][:] = lon_p
+ds.variables['value'][:] = np.moveaxis(future_est, source = [0, 1, 2], destination = [2, 1, 0])
+ds.variables['time'][:] = seconds
+
+crs = ds.createVariable('spatial_ref', 'i4')
+crs.spatial_ref = trim_ds[0].GetProjection()
+
+
+
 end = t.time()
 print(end - start)
 
-# create nc4 file
+
 
 
 
