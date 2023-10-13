@@ -4,7 +4,10 @@ africa.tif
 africa.tif
 bogota.tif
 *.tif
+*.nc4
 demoData/cubeDay.nc4
 africa.tif
 bogota.tif
 sample.tif
+/rasters
+future_est.csv

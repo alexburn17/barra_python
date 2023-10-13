@@ -25,14 +25,18 @@ import tracemalloc
 import tqdm as tqdm
 import os
 import glob
+from spacetimeraster.input import readData
+
+
+
 
 # read in data set
 ########################################################################################################################
-# path = "/Users/pburnham/Documents/geospatialData/chelsa_data/min_future/"
-# dataPaths = glob.glob(path+"*.tif")
+path = "/Users/pburnham/Documents/geospatialData/chelsa_data/min_future/"
+dataPaths = glob.glob(path+"*.tif")
 
-# path = "/Users/pburnham/Documents/geospatialData/chelsa_data/tmax_day_2020/"
-# dataPaths = glob.glob(path+"*.nc")
+path = "/Users/pburnham/Documents/geospatialData/chelsa_data/tmax_day_2019/"
+dataPaths = glob.glob(path+"*.nc")
 
 # path = ""
 # dataPaths = glob.glob(path+"*me_tmin_2021.nc")
@@ -45,8 +49,9 @@ import glob
 # # clean climatolagies
 # ########################################################################
 # read data from list of files and make a spaceTime file object
-#ds = read_data(dataPaths)
+ds = sp.read_data(dataPaths)
 
+print(ds.get_lat())
 
 # align the rasters to the same epsg codes and grid size
 #newObj = raster_align(data=ds, noneVal = -9999, SRS=4326)
@@ -73,13 +78,13 @@ import glob
 #
 #
 # new = load_cube("me.nc4")
-
-
-data = {'catagory': ['a', 'a', 'a', 'b', 'b', 'b'],
-        'value': [1200, 150, 300, 450, 200, 120]
-        }
-
-df = pd.DataFrame(data)
+#
+#
+# data = {'catagory': ['a', 'a', 'a', 'b', 'b', 'b'],
+#         'value': [1200, 150, 300, 450, 200, 120]
+#         }
+#
+# df = pd.DataFrame(data)
 
 
 
