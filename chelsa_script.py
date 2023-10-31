@@ -10,7 +10,8 @@ from spacetime.output.writeCSV import write_csv
 from spacetime.operations.time import cube_time, return_time, scale_time, select_time, expand_time
 import matplotlib.pyplot as plt
 from spacetime.operations.cubeToDataframe import cube_to_dataframe
-import glob
+import plotly.express as px
+
 
 from osgeo import gdal
 import numpy as np
@@ -24,14 +25,87 @@ import tracemalloc
 import tqdm as tqdm
 import os
 import glob
+from spacetimeraster.input import readData
+
+
+
 
 # read in data set
 ########################################################################################################################
-# path = "/Users/pburnham/Documents/geospatialData/chelsa_data/min_future/"
-# dataPaths = glob.glob(path+"*.tif")
+path = "/Users/pburnham/Documents/geospatialData/chelsa_data/min_future/"
+dataPaths = glob.glob(path+"*.tif")
 
-path = "/Users/pburnham/Documents/geospatialData/chelsa_data/tmax_day_2020/"
+path = "/Users/pburnham/Documents/geospatialData/chelsa_data/tmax_day_2019/"
 dataPaths = glob.glob(path+"*.nc")
+
+# path = ""
+# dataPaths = glob.glob(path+"*me_tmin_2021.nc")
+
+
+#path = "rasters/"
+#dataPaths = glob.glob(path+"*grid07_biomass_produced-2021.tif")
+
+
+# # clean climatolagies
+# ########################################################################
+# read data from list of files and make a spaceTime file object
+ds = sp.read_data(dataPaths)
+
+print(ds.get_lat())
+
+# align the rasters to the same epsg codes and grid size
+#newObj = raster_align(data=ds, noneVal = -9999, SRS=4326)
+
+# trim the rasters to the same greatest common bounding box
+#trimmed = raster_trim(newObj)
+
+# create spacetime time object
+#yearObj = cube_time(start="2021-1-1", length=365, scale = "day")
+#
+# make the aligned file object into a cube with a time element (writes the new file to disk)
+#ds = make_cube(data = trimmed, fileName = "biomass07.nc4", organizeFiles = "filestotime", organizeBands = "bandstotime")#, timeObj = yearObj)
+#
+
+
+#write_csv(ds, "biomass07.csv")
+
+#plot_cube(ds, plot_type="space", show_plot = True, summary = "min")
+
+
+# ds = scale_time(ds, scale = "year", method = "mean")
+#
+# make_cube(ds, "me_scaled.nc4")
+#
+#
+# new = load_cube("me.nc4")
+#
+#
+# data = {'catagory': ['a', 'a', 'a', 'b', 'b', 'b'],
+#         'value': [1200, 150, 300, 450, 200, 120]
+#         }
+#
+# df = pd.DataFrame(data)
+
+
+
+
+
+
+# # #########################################################################
+
+
+# soyBean = load_cube("soyBean.nc4")
+# soybean_data = soyBean.get_data_array()
+#
+# # write_csv(soyBean, "soyBean.csv")
+#
+# #plot_cube(soyBean, plot_type="space", show_plot = True, summary = "min")
+#
+# print(new.get_spatial_ref())
+
+
+
+
 
 
 # # clean climatolagies
@@ -79,9 +153,9 @@ dataPaths = glob.glob(path+"*.nc")
 
 # #read in delta data
 # deltaPrecip = load_cube("precip_delta.nc4")
-# deltaMin = load_cube("min_temp_delta.nc4")
-# deltaMax = load_cube("max_temp_delta.nc4")
-
+# # deltaMin = load_cube("min_temp_delta.nc4")
+# # deltaMax = load_cube("max_temp_delta.nc4")
+# print(deltaPrecip.get_lat())
 
 # #read in day data
 # precipDay = load_cube("2019_precip_day.nc4")
@@ -177,3 +251,41 @@ dataPaths = glob.glob(path+"*.nc")
 
 # How to generate preciptation deltas
 #
+
+
+
+
+#
+#
+# ds = nc.Dataset("testtest.nc4", 'w', format='NETCDF4')
+#
+# # inmtialize vars by creating dimensions
+# time = ds.createDimension('time', len(soyBean.get_time())) # no time var in this case
+# lat = ds.createDimension('lat', soyBean.get_dims()[1])
+# lon = ds.createDimension('lon', soyBean.get_dims()[0])
+#
+#     # create variables in the data set
+# time = ds.createVariable('time', 'float64', ('time',))
+# lats = ds.createVariable('lat', 'f4', ('lat',))
+# lons = ds.createVariable('lon', 'f4', ('lon',))
+#
+#     #value.units = 'My Units'
+# lons.units = "degrees_east" #cube.get_units()
+# lons.standard_name = "longitude"
+# lons.axis = "X"
+#
+# lats.units = "degrees_north" #cube.get_units()
+# lats.standard_name = "latitude"
+# lats.axis = "Y"
+#
+# ds.variables['lat'][:] = soyBean.get_lat()
+# ds.variables['lon'][:] = soyBean.get_lon()
+# crs = ds.createVariable('spatial_ref', 'i4')
+# crs.spatial_ref = new.get_spatial_ref()
+#
+#
+# print(new.get_UL_corner())
+# print(new.get_pixel_size())
+# print(new.get_dims())
+#
+# print(soyBean.get_dims())

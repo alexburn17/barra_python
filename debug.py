@@ -1,0 +1,341 @@
+from spacetimepy.input.readData import read_data
+from spacetimepy.scale.rasterAlign import raster_align
+from spacetimepy.scale.rasterTrim import raster_trim
+from spacetimepy.objects.fileObject import file_object
+from spacetimepy.operations.cubeSmasher import cube_smasher
+from spacetimepy.operations.makeCube import make_cube
+from spacetimepy.operations.loadCube import load_cube
+from spacetimepy.graphics.dataPlot import plot_cube
+from spacetimepy.output.writeCSV import write_csv
+from spacetimepy.operations.time import cube_time, return_time, scale_time, select_time, expand_time
+import matplotlib.pyplot as plt
+from spacetimepy.operations.cubeToDataframe import cube_to_dataframe
+import plotly.express as px
+from osgeo import gdal
+import psutil
+import numpy as np
+from datetime import datetime, timedelta
+import pandas as pd
+import netCDF4 as nc
+import xarray as xr
+import os
+import glob
+import time as t
+from itertools import accumulate
+from datetime import datetime, timedelta
+from osgeo import osr
+
+
+import warnings
+warnings.simplefilter(action='ignore', category=FutureWarning)
+
+
+
+# read in data set
+########################################################################################################################
+future_path = "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/"
+future_files = glob.glob(future_path+"*.tif")
+
+past_path = "/Users/pburnham/Documents/geospatialData/chelsa_data/tmax_day_2019/"
+past_files = glob.glob(past_path+"*.nc")
+
+
+
+
+
+
+
+#
+#
+#
+# start = t.time()
+#
+# # spacetime python
+# ########################################################################################################################
+# # load data
+# ds_future = read_data(future_files) # read data
+# ds_past = read_data(past_files) # read data
+#
+# # align files
+# future = raster_align(data = ds_future, SRS = 4326, resolution = 0.083333333)
+# past = raster_align(data = ds_past, SRS = 4326, resolution = 0.083333333)
+#
+# # trim files
+# future = raster_trim(future, method = "corners", ul = [-74, 48], lr = [-66, 42])
+# past = raster_trim(past, method = "corners", ul = [-74, 48], lr = [-66, 42])
+#
+# # make time vecs
+# futureTime = cube_time(start="2040-1-1", length=12, scale = "month") # create spacetime time object
+# pastTime = cube_time(start="2019-1-1", length=365, scale = "day") # create spacetime time object
+#
+# # make cubes
+# future = make_cube(data = future, fileName = "future_cube_.0833.nc4", organizeFiles = "filestotime", organizeBands = "bandstotime", timeObj = futureTime)
+# past = make_cube(data = past, fileName = "past_cube_.0833.nc4", organizeFiles = "filestotime", organizeBands = "bandstotime", timeObj = pastTime)
+#
+# # make future delta estimates
+# monthly_past = scale_time(cube = past, scale = "month", method = "mean") # calculate monthly temp
+# delta = cube_smasher(eq = "ft - ps", parentCube = future, ft = future, ps = monthly_past, fileName = "delta.nc4") # create deltas
+# delta_expand = expand_time(cube = delta, target_time = past.get_time(), starting_scale = "month", target_scale = "day") # expand time to day level
+# future_est = cube_smasher(eq = "d + ps", parentCube = past, d = delta_expand, ps = past, fileName = "future_est.nc4") # create deltas
+#
+#
+# end = t.time()
+# print(end - start)
+#
+#
+#
+#
+# start = t.time()
+# GDAL
+########################################################################################################################
+#
+# # load gdal dataset
+# clim_files = [] # list of datasets
+# for file in future_files:
+#     clim_files.append(gdal.Open(file))
+#
+# clim_files.append(gdal.Open(past_files[0])) # past data as last file in list
+#
+# # rescale data
+# scaled_ds = []
+# for file in clim_files:
+#     scaled_ds.append(gdal.Warp('', file, targetAlignedPixels=True, dstSRS="EPSG:4326", format='VRT',
+#     xRes=0.083333333, yRes=-0.083333333, resampleAlg="near"))
+#
+# # crop data
+# trim_ds = []
+# for ds in scaled_ds:
+#     trim_ds.append(gdal.Translate('', ds, projWin = [-74, 48, -66, 42], format='VRT'))
+#
+# # extract time, lat, lon and data for each dataset
+#
+# # get lat and lon
+# def lat_lon_extract(data):
+#     # get geotrans data
+#     ulx, xpix, xskew, uly, yskew, ypix  = data.GetGeoTransform()
+#     # get lat and lon vectors
+#     my=np.arange(start=0, stop=data.RasterYSize)
+#     mx=np.arange(start=0, stop=data.RasterXSize)
+#     latVec = np.multiply(my, ypix) + uly
+#     lonVec = np.multiply(mx, xpix) + ulx
+#     return latVec, lonVec
+#
+# lat_f, lon_f = lat_lon_extract(data = trim_ds[0]) # FUTURE
+# lat_p, lon_p = lat_lon_extract(data = trim_ds[-1]) # PAST
+#
+# # get  future data
+# tempMat = []
+# for i in range(len(trim_ds)-1):
+#     band = trim_ds[i].GetRasterBand(1).ReadAsArray()
+#     tempMat.append(band)
+# future_dat = np.stack(tempMat, axis=2)
+#
+# # get past data
+# tempMat = []
+# for i in range(trim_ds[-1].RasterCount):
+#     band = trim_ds[-1].GetRasterBand(i+1).ReadAsArray()
+#     tempMat.append(band)
+# past_dat = np.stack(tempMat, axis=2)
+#
+# # setup to split array by month
+# days_of_month = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+# running_month = list(accumulate(days_of_month[:-1]))
+# split_month = np.split(ary = past_dat, indices_or_sections = running_month, axis=2)
+#
+# # calculate monthly averages
+# monList = []
+# for mat in split_month:
+#     monList.append(mat.mean(axis=2))
+# mon_mean = np.stack(monList, axis=2)
+#
+# # calculate delta
+# delta = future_dat - mon_mean
+#
+# # expand delta
+# outList = []
+# for i in range(len(days_of_month)):
+#     outList.append(np.tile(delta[:,:,i], (days_of_month[i], 1, 1)))
+# expanded_delta = np.moveaxis(a = np.concatenate(outList, axis = 0), source = [0, 1, 2], destination = [2, 0, 1])
+#
+# # future estimate
+# future_est = past_dat + expanded_delta
+#
+#
+# # create nc4 file
+# times = np.arange(datetime(2019,1,1), datetime(2020,1,1), timedelta(days=1))
+# seconds = (times-times[0])/1e+6
+#
+# ds = nc.Dataset("test.nc4", 'w', format='NETCDF4')
+#
+# # inmtialize vars by creating dimensions
+# time = ds.createDimension('time', len(times)) # no time var in this case
+# lat = ds.createDimension('lat', len(lat_p))
+# lon = ds.createDimension('lon', len(lon_p))
+#
+# # create variables in the data set
+# time = ds.createVariable('time', 'float64', ('time',))
+# lats = ds.createVariable('lat', 'f4', ('lat',))
+# lons = ds.createVariable('lon', 'f4', ('lon',))
+# value = ds.createVariable('value', 'f4', ('time', 'lon', 'lat',))
+#
+# #value.units = 'My Units'
+# lons.units = "degrees_east"
+# time.units = "seconds since " + str(times[0])
+# lons.standard_name = "longitude"
+# lons.axis = "X"
+#
+# lats.units = "degrees_north"
+# lats.standard_name = "latitude"
+# lats.axis = "Y"
+#
+# ds.variables['lat'][:] = lat_p
+# ds.variables['lon'][:] = lon_p
+# ds.variables['value'][:] = np.moveaxis(future_est, source = [0, 1, 2], destination = [2, 1, 0])
+# ds.variables['time'][:] = seconds
+#
+# crs = ds.createVariable('spatial_ref', 'i4')
+# crs.spatial_ref = trim_ds[0].GetProjection()
+#
+#
+#
+# end = t.time()
+# print(end - start)
+#
+
+
+
+
+# Rasterio
+############################################################
+import rasterio
+from rasterio.mask import mask
+from rasterio.warp import reproject, Resampling
+from shapely.geometry import Polygon
+
+target_res = (.083333, .083333)
+
+file = future_files[0]
+
+xmin = 42
+xmax = 48
+ymin = -74
+ymax = -66
+
+c =  {'NW': [-74, 48],
+      'NE': [-66, 48],
+      'SW': [-74, 42],
+      'SE': [-66, 42]}
+
+poly = Polygon([c['NW'], c['NE'], c['SE'], c['SW']])
+
+def scale_and_crop(files, crop, resolution):
+
+    with rasterio.open(files) as src:
+
+        data, transform = rasterio.warp.reproject(source=src.read(),
+                                src_transform=src.transform,
+                                src_crs=src.crs,
+                                dst_crs=src.crs,
+                                dst_nodata=src.nodata,
+                                dst_resolution=resolution,
+                                resampling=Resampling.nearest,
+                                targetAlignedPixels=True)
+
+        profile = src.profile
+        profile.update(transform=transform, driver='GTiff',
+                        height=data.shape[1], width=data.shape[2])
+
+    with rasterio.open("resampled.tif", 'w', **profile) as dst:
+        dst.write(data)
+
+    with rasterio.open("resampled.tif") as src1:
+        data1, transform1 = rasterio.mask.mask(dataset=src1, shapes = [crop], crop = True, all_touched = False)
+
+    return data1, transform1
+
+
+x = scale_and_crop(files = file, crop = poly, resolution = target_res)
+
+print(x)
+
+
+
+# r packages - terra and raster
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# # PIXEL SIZE PARAMETER SWEEP
+# ######################################################################################################################
+#
+# # the first month of the future
+# future_path = "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/"
+# firstMonth = glob.glob(future_path+"*.tif")
+#
+# # create variables for loop
+# pixel_size = np.linspace(start = 1, stop = .001, num=20) # pixel sizes
+# epsg = [4326] # EPSG codes
+# methods = ["near"] # "average", "lanczos", "sum"] # Aggregation Methods
+# reps = 10
+#
+# # storage
+# lnth = len(pixel_size) * len(epsg) * len(methods) * reps
+# storage = pd.DataFrame(columns = ["EPSG", "ALGORITHM", "PIXEL","SECONDS", "RAM"])
+#
+# # different EPSG, different pixels different aggregations
+# for pixel in pixel_size:
+#     for code in epsg:
+#         for alg in methods:
+#             for r in range(0, reps):
+#
+#                 first = read_data([firstMonth[0]])
+#                 first = raster_align(data = first, SRS = code, resolution = pixel, algorithm = alg)
+#                 first = raster_trim(first, method = "corners", ul = [-74, 48], lr = [-66, 42])
+#                 dateTimes = cube_time(start = "2040-1-1", length = 1, scale = "month") # create spacetime time object
+#
+#                 file_name = "data/" + "pixel_" + str(pixel) + "_" + alg + "_" + str(code) + str(r) + ".nc4"
+#
+#                 tic = t.perf_counter()
+#                 make_cube(data = first, fileName = file_name, organizeFiles = "filestotime", organizeBands = "bandstotime", timeObj = dateTimes)
+#                 toc = t.perf_counter()
+#                 sec = toc-tic
+#
+#                 RAM = psutil.virtual_memory().available / (1024.0 ** 3)
+#
+#                 storage = storage.append({"EPSG":code, "ALGORITHM":alg, "PIXEL":pixel, "SECONDS":sec, "RAM":RAM}, ignore_index = True)
+#
+# storage.to_csv('memReps.csv')
+#
+
+
+
+
+
+# first = read_data([future_files[0]])
+# first = raster_align(data = first, SRS = 4326, resolution = 0.4)
+# preTime = cube_time(start="2019-1-1", length=1, scale = "day") # create spacetime time object
+#pre = make_cube(data = first, fileName = "pre_4.nc4", organizeFiles = "filestotime", organizeBands = "bandstotime", timeObj = preTime)
+
+# pre = load_cube("pre_4.nc4") # read cube back in
+# cropped = load_cube("future_cube_.0833.nc4")
+# future_est = load_cube("future_est.nc4")
+# delta = load_cube("delta.nc4")
+#
+# write_csv(cube=cropped, file_name="cropped.csv")
+# write_csv(cube=delta, file_name="delta.csv")
+# write_csv(cube=future_est, file_name="future_est.csv")

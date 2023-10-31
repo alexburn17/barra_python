@@ -1,0 +1,129 @@
+library(plyr)
+library(ggplot2)
+library(dplyr)
+library(lme4)
+library(car)
+library(scales)
+library(ggplot2)
+library(viridis)
+library(cowplot)
+library(maps)
+library(sf)
+library(gridExtra)
+
+# set directory
+setwd("/Users/pburnham/Documents/GitHub/barra_python")
+MainStates <- map_data("state")
+
+# read in data
+data <- read.table("test_paramSweep.csv", header=T, sep = ",", stringsAsFactors = FALSE)
+data$EPSG <- as.character(data$EPSG) # make a char variable
+pre <- read.table("preScale.csv", header=T, sep = ",", stringsAsFactors = FALSE)
+future <- read.table("future_est.csv", header=T, sep = ",", stringsAsFactors = FALSE)
+cropped <- read.table("cropped.csv", header=T, sep = ",", stringsAsFactors = FALSE)
+delta <- read.table("delta.csv", header=T, sep = ",", stringsAsFactors = FALSE)
+mem <- read.table("mem.csv", header=T, sep = ",", stringsAsFactors = FALSE)
+memUse <- read.table("mem1.csv", header=T, sep = ",", stringsAsFactors = FALSE)
+memReps <- read.table("memReps.csv", header=T, sep = ",", stringsAsFactors = FALSE)
+
+pre$value <- pre$value*.1-273.15
+future$value <- future$value*.1-273.15
+cropped$value <- cropped$value*.1-273.15
+delta$value <- delta$value*.1-273.15
+
+cropped <- cropped[cropped$time=="2040-01-31",]
+future <- future[future$time=="2019-01-01",]
+delta <- delta[delta$time=="2040-01-31",]
+
+
+
+
+
+
+w <- ggplot() + 
+  geom_tile(data=pre, aes(x=lon,y=lat,fill=value)) +
+  scale_fill_viridis() +
+  theme_minimal(base_size = 22) +
+  labs(x=NULL, y="Latitude", fill="t_max (c)")
+ 
+
+c <- ggplot() + 
+  geom_tile(data=cropped, aes(x=lon,y=lat,fill=value)) +
+  scale_fill_viridis() +
+  theme_minimal(base_size = 22) +
+  labs(x="", y="Latitude", fill="t_max (c)")
+
+f <- ggplot() + 
+  geom_tile(data=future, aes(x=lon,y=lat,fill=value)) +
+  scale_fill_viridis() +
+  theme_minimal(base_size = 22) +
+  labs(x="Longitude", y="", fill="t_max (c)")
+
+d <- ggplot() + 
+  geom_tile(data=delta, aes(x=lon,y=lat,fill=value)) +
+  scale_fill_viridis() +
+  theme_minimal(base_size = 22) +
+  labs(x="", y="", fill="t_max (c)")
+
+
+
+get_legend<-function(myggplot){
+  tmp <- ggplot_gtable(ggplot_build(myggplot))
+  leg <- which(sapply(tmp$grobs, function(x) x$name) == "guide-box")
+  legend <- tmp$grobs[[leg]]
+  return(legend)
+}
+
+legend <- get_legend(w)
+legend_c <- get_legend(c)
+
+
+grid.arrange(
+  grobs = list(w + theme(legend.position="none"),
+               legend,
+               c + theme(legend.position="none"),
+               f + theme(legend.position="none"),
+               d + theme(legend.position="none"),
+               legend_c),
+  layout_matrix = rbind(c(1, 1, 1, 2),
+                        c(3, 4, 5, 6)),
+  widths = c(2,2,2,1)
+)
+
+
+
+
+
+
+
+# plot param sweep
+ggplot(data, aes(x=PIXEL, y=SECONDS, group=ALGORITHM)) +
+  geom_line(aes(color=ALGORITHM), size=2)+
+  geom_point(aes(color=ALGORITHM), size = .1)+
+  theme_minimal(base_size = 17) +
+  facet_wrap(~ EPSG) +
+  theme(legend.position="top", 
+        legend.key.width=unit(.3, "in")) +
+  scale_y_continuous(trans='log10') +
+  labs(y="Run Time (s)", x="Pixel Size (degrees)", color="Algorithm:")
+  
+
+
+# plot param sweep
+ggplot(mem, aes(x=PIXEL, y=SECONDS, group=MEM)) +
+  geom_line(aes(color=MEM), size=2)+
+  geom_point(aes(color=MEM), size = .1)+
+  theme_minimal(base_size = 17) +
+  theme(legend.position="top", 
+        legend.key.width=unit(.3, "in")) +
+  scale_y_continuous(trans='log10') +
+  labs(y="Run Time (s)", x="Pixel Size (degrees)", color="In Memory:")
+
+
+ggplot(memReps, aes(x=PIXEL, y=RAM)) +
+  geom_point() +
+  theme_minimal(base_size = 17) +
+  labs(y="Available Memory (mb)", x="Pixel Size (degrees)") +
+  geom_smooth(se=T)
+
+
