@@ -24,8 +24,6 @@ import time as t
 from itertools import accumulate
 from datetime import datetime, timedelta
 from osgeo import osr
-
-
 import warnings
 warnings.simplefilter(action='ignore', category=FutureWarning)
 
@@ -34,7 +32,7 @@ warnings.simplefilter(action='ignore', category=FutureWarning)
 # read in data set
 ########################################################################################################################
 future_path = "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/"
-future_files = glob.glob(future_path+"*.tif")
+future_files = sorted(glob.glob(future_path+"*.tif"))
 
 past_path = "/Users/pburnham/Documents/geospatialData/chelsa_data/tmax_day_2019/"
 past_files = glob.glob(past_path+"*.nc")
@@ -212,26 +210,21 @@ from rasterio.mask import mask
 from rasterio.warp import reproject, Resampling
 from shapely.geometry import Polygon
 
+# resolution for output rasters
 target_res = (.083333, .083333)
 
-file = future_files[0]
-
-xmin = 42
-xmax = 48
-ymin = -74
-ymax = -66
-
+# coordinates for polygon
 c =  {'NW': [-74, 48],
       'NE': [-66, 48],
       'SW': [-74, 42],
       'SE': [-66, 42]}
 
+# make polygon
 poly = Polygon([c['NW'], c['NE'], c['SE'], c['SW']])
 
+# scale and cropper function
 def scale_and_crop(files, crop, resolution):
-
     with rasterio.open(files) as src:
-
         data, transform = rasterio.warp.reproject(source=src.read(),
                                 src_transform=src.transform,
                                 src_crs=src.crs,
@@ -253,10 +246,15 @@ def scale_and_crop(files, crop, resolution):
 
     return data1, transform1
 
+# crop and scale past data
+#y = scale_and_crop(files = past_files[0], crop = poly, resolution = target_res)
 
-x = scale_and_crop(files = file, crop = poly, resolution = target_res)
+# crop and scale future data
+for file in future_files:
+    x = scale_and_crop(files = file, crop = poly, resolution = target_res)
+    print(f)
 
-print(x)
+
 
 
 
