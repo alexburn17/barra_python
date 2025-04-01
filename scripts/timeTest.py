@@ -74,32 +74,34 @@ past_files = glob.glob(past_path+"*.nc")
 #
 
 
-# # GDAL
-# ########################################################################################################################
-# from osgeo import gdal
-# from osgeo import osr
-# import numpy as np
-# import netCDF4 as nc
+# GDAL
+########################################################################################################################
+from osgeo import gdal
+from osgeo import osr
+import numpy as np
+import netCDF4 as nc
+
+start_time = t.time()
+
+# load gdal dataset
+clim_files = [] # list of datasets
+for file in future_files:
+    clim_files.append(gdal.Open(file))
+
+clim_files.append(gdal.Open(past_files[0])) # past data as last file in list
+
+# crop data
+trim_ds = []
+for ds in clim_files:
+    trim_ds.append(gdal.Translate('', ds, projWin = [-74, 48, -66, 42], format='VRT'))
+
+# rescale data
+scaled_ds = []
+for ds in trim_ds:
+    scaled_ds.append(gdal.Warp('', ds, targetAlignedPixels=True, dstSRS="EPSG:4326", format='VRT',
+    xRes=0.083333333, yRes=-0.083333333, resampleAlg="near"))
+
 #
-# # start_time = t.time()
-#
-# # load gdal dataset
-# clim_files = [] # list of datasets
-# for file in future_files:
-#     clim_files.append(gdal.Open(file))
-#
-# clim_files.append(gdal.Open(past_files[0])) # past data as last file in list
-#
-# # rescale data
-# scaled_ds = []
-# for file in clim_files:
-#     scaled_ds.append(gdal.Warp('', file, targetAlignedPixels=True, dstSRS="EPSG:4326", format='VRT',
-#     xRes=0.05, yRes=-0.05, resampleAlg="near"))
-#
-# # crop data
-# trim_ds = []
-# for ds in scaled_ds:
-#     trim_ds.append(gdal.Translate('', ds, projWin = [-74, 48, -66, 42], format='VRT'))
 #
 # # extract time, lat, lon and data for each dataset
 # # get lat and lon
@@ -132,12 +134,12 @@ past_files = glob.glob(past_path+"*.nc")
 #     band = trim_ds[-1].ReadAsArray()
 #     tempMat.append(band)
 # past_dat = np.stack(tempMat, axis=2)
-#
-#
-# end_time1 = t.time()
-# gdal_time1 = end_time1 - start_time1
-# print(gdal_time1)
-#
+
+
+end_time1 = t.time()
+gdal_time1 = end_time1 - start_time
+print(gdal_time1)
+
 
 #
 #
@@ -204,111 +206,114 @@ past_files = glob.glob(past_path+"*.nc")
 # gdal_time = end_time - start_time
 # print(gdal_time)
 
-# Rasterio
-############################################################
-start_time = t.time()
 
-import rasterio as rio
-from rasterio.crs import CRS
-import affine
-from rasterio.enums import Resampling
-from rasterio import shutil as rio_shutil
-from rasterio.vrt import WarpedVRT
-
-
-def align_and_crop(input_files):
-
-    # Destination CRS is Web Mercator
-    dst_crs = CRS.from_epsg(4326)
-
-    # These coordinates are in Web Mercator
-    dst_bounds = -74, 42, -66, 48
-
-    # target resolution
-    xres, yres = 0.05,  0.05
-
-    # Output image transform
-    left, bottom, right, top = dst_bounds
-    dst_width = (right - left) / xres
-    dst_height = (top - bottom) / yres
-
-    dst_transform = affine.Affine(xres, 0.0, left,
-                              0.0, -yres, top)
-
-    vrt_options = {
-        'resampling': Resampling.cubic,
-        'crs': dst_crs,
-        'transform': dst_transform,
-        'height': dst_height,
-        'width': dst_width,
-    }
-
-    outList = []
-    for path in input_files:
-        with rio.open(path) as src:
-            with WarpedVRT(src, **vrt_options) as vrt:
-
-                # Read all data into memory.
-                data = vrt.read()
-
-                # Process the dataset in chunks.  Likely not very efficient.
-                for _, window in vrt.block_windows():
-                    data = vrt.read(window=window)
-
-                # Dump the aligned data into a new file.
-                directory, name = os.path.split(path)
-                outfile = os.path.join(directory, 'data/aligned-{}'.format(name))
-                rio_shutil.copy(vrt, outfile, driver='VRT')
-
-        outList.append(data)
-
-    return outList, vrt
-
-# run align and crop function
-past_data, past_vrt = align_and_crop(input_files = past_files)
-future_data, future_vrt = align_and_crop(input_files = future_files)
-
-# stack data
-future_data = np.squeeze(a = np.stack(future_data, axis=0))
-
-past_dat = past_data[0]
-future_dat = future_data
-
-# setup to split array by month
-days_of_month = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-running_month = list(accumulate(days_of_month[:-1]))
-split_month = np.split(ary = past_dat, indices_or_sections = running_month, axis=0)
-
-# calculate monthly averages
-monList = []
-for mat in split_month:
-    monList.append(mat.mean(axis=0))
-mon_mean = np.stack(monList, axis=0)
-
-# calculate delta
-delta = future_dat - mon_mean
-
-# expand delta
-outList = []
-for i in range(len(days_of_month)):
-    outList.append(np.tile(delta[i,:,:], (days_of_month[i], 1, 1)))
-
-expanded_delta = np.concatenate(outList, axis = 0)
-
-# future estimate
-future_est = past_dat + expanded_delta
-
-# write geotiff
-new_dataset = rio.open('rasterio_out_future.tif', 'w', driver='GTiff',
-                            height = future_est.shape[2], width = future_est.shape[1],
-                            count=future_est.shape[0], dtype=str(future_est.dtype),
-                            crs=future_vrt.crs,
-                            transform=future_vrt.transform)
-
-new_dataset.write(future_est)
-new_dataset.close()
-
-end_time = t.time()
-rasterio_time = end_time - start_time
-
-print(rasterio_time)
+# # Rasterio
+# ############################################################
+# start_time = t.time()
+#
+# import rasterio as rio
+# from rasterio.crs import CRS
+# import affine
+# from rasterio.enums import Resampling
+# from rasterio import shutil as rio_shutil
+# from rasterio.vrt import WarpedVRT
+#
+#
+# def align_and_crop(input_files):
+#
+#     # Destination CRS is Web Mercator
+#     dst_crs = CRS.from_epsg(4326)
+#
+#     # These coordinates are in Web Mercator
+#     dst_bounds = -74, 42, -66, 48
+#
+#     # target resolution
+#     xres, yres = 0.05,  0.05
+#
+#     # Output image transform
+#     left, bottom, right, top = dst_bounds
+#     dst_width = (right - left) / xres
+#     dst_height = (top - bottom) / yres
+#
+#     dst_transform = affine.Affine(xres, 0.0, left,
+#                               0.0, -yres, top)
+#
+#     vrt_options = {
+#         'resampling': Resampling.cubic,
+#         'crs': dst_crs,
+#         'transform': dst_transform,
+#         'height': dst_height,
+#         'width': dst_width,
+#     }
+#
+#     outList = []
+#     for path in input_files:
+#         with rio.open(path) as src:
+#             with WarpedVRT(src, **vrt_options) as vrt:
+#
+#                 # Read all data into memory.
+#                 data = vrt.read()
+#
+#                 # Process the dataset in chunks.  Likely not very efficient.
+#                 for _, window in vrt.block_windows():
+#                     data = vrt.read(window=window)
+#
+#                 # Dump the aligned data into a new file.
+#                 directory, name = os.path.split(path)
+#                 outfile = os.path.join(directory, 'data/aligned-{}'.format(name))
+#                 rio_shutil.copy(vrt, outfile, driver='VRT')
+#
+#         outList.append(data)
+#
+#     return outList, vrt
+#
+# # run align and crop function
+# past_data, past_vrt = align_and_crop(input_files = past_files)
+# future_data, future_vrt = align_and_crop(input_files = future_files)
+#
+# # stack data
+# future_data = np.squeeze(a = np.stack(future_data, axis=0))
+#
+# past_dat = past_data[0]
+# future_dat = future_data
+#
+# # setup to split array by month
+# days_of_month = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+# running_month = list(accumulate(days_of_month[:-1]))
+# split_month = np.split(ary = past_dat, indices_or_sections = running_month, axis=0)
+#
+# # calculate monthly averages
+# monList = []
+# for mat in split_month:
+#     monList.append(mat.mean(axis=0))
+# mon_mean = np.stack(monList, axis=0)
+#
+# # calculate delta
+# delta = future_dat - mon_mean
+#
+# # expand delta
+# outList = []
+# for i in range(len(days_of_month)):
+#     outList.append(np.tile(delta[i,:,:], (days_of_month[i], 1, 1)))
+#
+# expanded_delta = np.concatenate(outList, axis = 0)
+#
+# # future estimate
+# future_est = past_dat + expanded_delta
+#
+# # write geotiff
+# new_dataset = rio.open('rasterio_out_future.tif', 'w', driver='GTiff',
+#                             height = future_est.shape[2], width = future_est.shape[1],
+#                             count=future_est.shape[0], dtype=str(future_est.dtype),
+#                             crs=future_vrt.crs,
+#                             transform=future_vrt.transform)
+#
+# new_dataset.write(future_est)
+# new_dataset.close()
+#
+# end_time = t.time()
+# rasterio_time = end_time - start_time
+#
+# print(rasterio_time)
+#
+#

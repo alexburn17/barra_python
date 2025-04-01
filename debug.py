@@ -45,8 +45,14 @@ for r in range(0, outTimes.shape[0]):
     print(r)
 
     start_time = t.time()
+
+
     # spacetime python
     ########################################################################################################################
+
+
+    import spacetimepy
+
     # load data
     ds_future = read_data(future_files) # read data
     ds_past = read_data(past_files) # read data
@@ -72,6 +78,8 @@ for r in range(0, outTimes.shape[0]):
     delta = cube_smasher(eq = "ft - ps", parentCube = future, ft = future, ps = monthly_past, fileName = str(r) + "delta.nc4") # create deltas
     delta_expand = expand_time(cube = delta, target_time = past.get_time(), starting_scale = "month", target_scale = "day") # expand time to day level
     future_est = cube_smasher(eq = "d + ps", parentCube = past, d = delta_expand, ps = past, fileName = str(r) + "future_est.nc4") # create deltas
+
+
 
     end_time = t.time()
     space_time = end_time - start_time
@@ -155,7 +163,6 @@ for r in range(0, outTimes.shape[0]):
     # future estimate
     future_est = past_dat + expanded_delta
 
-
     # create nc4 file
     times = np.arange(datetime(2019,1,1), datetime(2020,1,1), timedelta(days=1))
     seconds = (times-times[0])/1e+6
@@ -194,6 +201,9 @@ for r in range(0, outTimes.shape[0]):
     end_time = t.time()
     gdal_time = end_time - start_time
 
+
+
+
     # Rasterio
     ############################################################
     start_time = t.time()
@@ -204,7 +214,6 @@ for r in range(0, outTimes.shape[0]):
     from rasterio.enums import Resampling
     from rasterio import shutil as rio_shutil
     from rasterio.vrt import WarpedVRT
-
 
     def align_and_crop(input_files):
 
@@ -307,6 +316,11 @@ for r in range(0, outTimes.shape[0]):
 
 DF = pd.DataFrame(outTimes)
 DF.to_csv("pythonTimes.csv")
+
+
+
+
+
 
 
 # # PIXEL SIZE PARAMETER SWEEP
