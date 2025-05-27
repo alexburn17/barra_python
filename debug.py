@@ -38,7 +38,7 @@ future_files = sorted(glob.glob(future_path+"*.tif"))
 past_path = "/Users/pburnham/Documents/geospatialData/chelsa_data/tmax_day_2019/"
 past_files = glob.glob(past_path+"*.nc")
 
-outTimes = np.empty(shape = [30, 3])
+outTimes = np.empty(shape = [1, 3])
 
 for r in range(0, outTimes.shape[0]):
 
@@ -58,12 +58,8 @@ for r in range(0, outTimes.shape[0]):
     ds_past = read_data(past_files) # read data
 
     # align files
-    future = raster_align(data = ds_future, SRS = 4326, resolution = 0.083333333)
-    past = raster_align(data = ds_past, SRS = 4326, resolution = 0.083333333)
-
-    # trim files
-    future = raster_trim(future, method = "corners", ul = [-74, 48], lr = [-66, 42])
-    past = raster_trim(past, method = "corners", ul = [-74, 48], lr = [-66, 42])
+    future = raster_align(data = ds_future, SRS = 4326, resolution = 0.083333333, method = "corners", ul = [-74, 48], lr = [-66, 42])
+    past = raster_align(data = ds_past, SRS = 4326, resolution = 0.083333333, method = "corners", ul = [-74, 48], lr = [-66, 42])
 
     # make time vecs
     futureTime = cube_time(start="2040-1-1", length=12, scale = "month") # create spacetime time object
@@ -100,16 +96,14 @@ for r in range(0, outTimes.shape[0]):
 
     clim_files.append(gdal.Open(past_files[0])) # past data as last file in list
 
+    crop_bounds = [-74, 48, -66, 42]
+
     # rescale data
     scaled_ds = []
     for file in clim_files:
-        scaled_ds.append(gdal.Warp('', file, targetAlignedPixels=True, dstSRS="EPSG:4326", format='VRT',
-        xRes=0.083333333, yRes=-0.083333333, resampleAlg="near"))
+        scaled_ds.append(gdal.Warp('', file, targetAlignedPixels=True, format='VRT',
+        xRes=0.083333333, yRes=-0.083333333, resampleAlg="near", outputBounds=crop_bounds, cropToCutline=True))
 
-    # crop data
-    trim_ds = []
-    for ds in scaled_ds:
-        trim_ds.append(gdal.Translate('', ds, projWin = [-74, 48, -66, 42], format='VRT'))
 
     # extract time, lat, lon and data for each dataset
     # get lat and lon
@@ -123,20 +117,20 @@ for r in range(0, outTimes.shape[0]):
         lonVec = np.multiply(mx, xpix) + ulx
         return latVec, lonVec
 
-    lat_f, lon_f = lat_lon_extract(data = trim_ds[0]) # FUTURE
-    lat_p, lon_p = lat_lon_extract(data = trim_ds[-1]) # PAST
+    lat_f, lon_f = lat_lon_extract(data = scaled_ds[0]) # FUTURE
+    lat_p, lon_p = lat_lon_extract(data = scaled_ds[-1]) # PAST
 
     # get  future data
     tempMat = []
-    for i in range(len(trim_ds)-1):
-        band = trim_ds[i].GetRasterBand(1).ReadAsArray()
+    for i in range(len(scaled_ds)-1):
+        band = scaled_ds[i].GetRasterBand(1).ReadAsArray()
         tempMat.append(band)
     future_dat = np.stack(tempMat, axis=2)
 
     # get past data
     tempMat = []
-    for i in range(trim_ds[-1].RasterCount):
-        band = trim_ds[-1].GetRasterBand(i+1).ReadAsArray()
+    for i in range(scaled_ds[-1].RasterCount):
+        band = scaled_ds[-1].GetRasterBand(i+1).ReadAsArray()
         tempMat.append(band)
     past_dat = np.stack(tempMat, axis=2)
 
@@ -196,7 +190,7 @@ for r in range(0, outTimes.shape[0]):
     ds.variables['time'][:] = seconds
 
     crs = ds.createVariable('spatial_ref', 'i4')
-    crs.spatial_ref = trim_ds[0].GetProjection()
+    crs.spatial_ref = scaled_ds[0].GetProjection()
 
     end_time = t.time()
     gdal_time = end_time - start_time
@@ -315,9 +309,10 @@ for r in range(0, outTimes.shape[0]):
     outTimes[r, 2] = rasterio_time
 
 DF = pd.DataFrame(outTimes)
-DF.to_csv("pythonTimes.csv")
+DF.to_csv("pythonTimes1.csv")
 
 
+print(DF)
 
 
 

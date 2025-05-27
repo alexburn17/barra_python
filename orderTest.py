@@ -55,59 +55,6 @@ clim_files.append(gdal.Open(past_files[0])) # past data as last file in list
 
 
 
-start_time = t.time()
-
-# rescale data
-scaled_ds = []
-for file in clim_files:
-    scaled_ds.append(gdal.Warp('', file, targetAlignedPixels=True, dstSRS="EPSG:4326", format='VRT',
-    xRes=0.01, yRes=-0.01, resampleAlg="near"))
-
-# crop data
-trim_ds = []
-for ds in scaled_ds:
-    trim_ds.append(gdal.Translate('', ds, projWin = [-74, 48, -66, 42], format='VRT'))
-
-
-
-# extract time, lat, lon and data for each dataset
-# get lat and lon
-def lat_lon_extract(data):
-    # get geotrans data
-    ulx, xpix, xskew, uly, yskew, ypix  = data.GetGeoTransform()
-    # get lat and lon vectors
-    my=np.arange(start=0, stop=data.RasterYSize)
-    mx=np.arange(start=0, stop=data.RasterXSize)
-    latVec = np.multiply(my, ypix) + uly
-    lonVec = np.multiply(mx, xpix) + ulx
-    return latVec, lonVec
-
-lat_f, lon_f = lat_lon_extract(data = trim_ds[0]) # FUTURE
-lat_p, lon_p = lat_lon_extract(data = trim_ds[-1]) # PAST
-
-
-# get  future data
-tempMat = []
-for i in range(len(trim_ds)-1):
-    band = trim_ds[i].GetRasterBand(1).ReadAsArray()
-    tempMat.append(band)
-future_dat = np.stack(tempMat, axis=2)
-
-# get past data
-tempMat = []
-for i in range(trim_ds[-1].RasterCount):
-    band = trim_ds[-1].GetRasterBand(i+1).ReadAsArray()
-    tempMat.append(band)
-past_dat = np.stack(tempMat, axis=2)
-
-
-
-
-end_time = t.time()
-st = end_time - start_time
-print("Original:", st)
-
-
 
 
 #
@@ -119,7 +66,7 @@ print("Original:", st)
 # pixel_ds = []
 # for file in clim_files:
 #     pixel_ds.append(gdal.Warp('', file, targetAlignedPixels=True, format='VRT',
-#     xRes=0.01, yRes=-0.01, resampleAlg="near", outputBounds=crop_bounds, cropToCutline=True))
+#     xRes=0.083333333, yRes=-0.083333333, resampleAlg="near", outputBounds=crop_bounds, cropToCutline=True))
 #
 #
 #
@@ -159,7 +106,24 @@ print("Original:", st)
 # end_time = t.time()
 # st = end_time - start_time
 # print("New:", st)
+#
 
 
+# load data
+ds_future = read_data(future_files) # read data
 
+
+# align files
+future = raster_align(data = ds_future, SRS = 4326, resolution = 0.083333333, method = "corners", ul = [-74, 48], lr = [-66, 42])
+
+# x = np.asarray(future.get_data_array()[0])
+# x = x[:,:,0]
+# print(future.get_pixel_size()[0])
+
+# make cubes
+future = make_cube(data = future, fileName = "future_cube_test.nc4", organizeFiles = "filestotime", organizeBands = "bandstovar")
+
+
+# plt.imshow(x) # plotting by columns
+# plt.show()
 

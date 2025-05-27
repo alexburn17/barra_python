@@ -11,7 +11,7 @@ from spacetimepy.objects.fileObject import file_object
 #
 # AUTHOR: P. Alexander Burnham
 # 9 August 2021
-# last update: 16 August 2021
+# last update: 27 May 2025
 #
 # INPUTS:
 # rastList (required): a list of raster objects typically already rescaled by the raster_align function.
