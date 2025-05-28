@@ -2,7 +2,7 @@ from osgeo import gdal
 from osgeo import osr
 import numpy as np
 import netCDF4 as nc
-import time
+import time as t
 
 
 class file_object(object):
@@ -248,7 +248,9 @@ class file_object(object):
             tempMat = []
             obj = self.spacetimepyObject[0][i]
 
-            for j in range(self.get_band_number()[i]):
+            band_count = self.get_band_number()[i]
+
+            for j in range(band_count):
 
                 band = obj.GetRasterBand(j+1).ReadAsArray()
                 tempMat.append(band)
@@ -258,6 +260,9 @@ class file_object(object):
 
 
         return outList
+
+
+
 
 
     def get_shapeval(self):

@@ -22,7 +22,6 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
         numBands = []
         time = timeObj
         sizes = data.get_file_size()
-        resolution = data.get_pixel_size()[0]
 
         # deal with no user defined time vector with both file structures
         if type(timeObj) == type(None):

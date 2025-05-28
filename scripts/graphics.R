@@ -25,7 +25,7 @@ delta <- read.table("delta.csv", header=T, sep = ",", stringsAsFactors = FALSE)
 mem <- read.table("mem.csv", header=T, sep = ",", stringsAsFactors = FALSE)
 memUse <- read.table("mem1.csv", header=T, sep = ",", stringsAsFactors = FALSE)
 memReps <- read.table("memReps.csv", header=T, sep = ",", stringsAsFactors = FALSE)
-times <- read.table("pythonTimes.csv", header=T, sep = ",", stringsAsFactors = FALSE)
+times <- read.table("pythonTimes2.csv", header=T, sep = ",", stringsAsFactors = FALSE)
 
 
 pre$value <- pre$value*.1-273.15
@@ -130,11 +130,16 @@ ggplot(memReps, aes(x=PIXEL, y=RAM)) +
 
 ##############################################################################
 
+library(tidyr)
+timesLong <- times %>% 
+  pivot_longer(
+    cols = "Spacetime":"Rasterio", 
+    names_to = "library",
+    values_to = "time"
+  )
 
 
-
-
-summary <- times %>% # operate on the dataframe (ds_2021) and assign to new object (pltN)
+summary <- timesLong %>% # operate on the dataframe (ds_2021) and assign to new object (pltN)
   dplyr::group_by(library) %>% # pick variables to group by
   dplyr::summarise(
     
@@ -154,7 +159,7 @@ ggplot(summary) +
     sec.axis = sec_axis(~.*1, name="Lines of Code")
   ) +
   expand_limits(y = c(0, 75)) +
-  geom_point(aes(x=c(1,2,3), y=c(72, 64, 15)),colour="deeppink4", shape = 18, size = 10) +
+  geom_point(aes(x=c(1,2,3), y=c(72, 64, 13)),colour="deeppink4", shape = 18, size = 10) +
   theme( axis.line.y.right = element_line(color = "deeppink4"), 
          axis.ticks.y.right = element_line(color = "deeppink4"),
          axis.text.y.right = element_text(color = "deeppink4"),
