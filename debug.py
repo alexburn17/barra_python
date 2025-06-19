@@ -194,7 +194,7 @@ warnings.simplefilter(action='ignore', category=FutureWarning)
 #
 #     end_time = t.time()
 #     gdal_time = end_time - start_time
-#
+#start_time
 #
 #
 #
@@ -326,20 +326,28 @@ future_path = "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/"
 firstMonth = glob.glob(future_path+"*.tif")
 
 # create variables for loop
-pixel_size = np.linspace(start = 1, stop = .001, num=40) # pixel sizes
-epsg = [4326] # EPSG codes
-methods = ["near"] # "average", "lanczos", "sum"] # Aggregation Methods
-reps = 5
+#pixel_size = np.linspace(start = 1, stop = .000001, num=30) # pixel sizes
+
+pixel_size = [0.00001, 0.000083333333, 0.00005]#[1, 0.01, 0.001, 0.0001, 0.83333333, 0.083333333, 0.0083333333, 0.00083333333, .5, 0.05, 0.005, 0.0005]
+
+epsg = [4326, 4979] # EPSG codes 4979,
+methods = ["near", "average", "lanczos"] # Aggregation Methods\  "average", "lanczos"
+reps = 1
 
 # storage
 lnth = len(pixel_size) * len(epsg) * len(methods) * reps
 storage = pd.DataFrame(columns = ["EPSG", "ALGORITHM", "PIXEL","SECONDS", "RAM"])
+
+counter = 0
 
 # different EPSG, different pixels different aggregations
 for pixel in pixel_size:
     for code in epsg:
         for alg in methods:
             for r in range(0, reps):
+                print(counter)
+                print(pixel)
+                counter = counter + 1
 
                 first = read_data([firstMonth[0]])
                 first = raster_align(data = first, SRS = code, resolution = pixel, algorithm = alg)
@@ -355,9 +363,13 @@ for pixel in pixel_size:
 
                 RAM = psutil.virtual_memory().available / (1024.0 ** 3)
 
-                storage = storage.append({"EPSG":code, "ALGORITHM":alg, "PIXEL":pixel, "SECONDS":sec, "RAM":RAM}, ignore_index = True)
 
-storage.to_csv('memReps.csv')
+                storage = storage.append({"EPSG":code, "ALGORITHM":alg, "PIXEL":pixel, "SECONDS":sec, "RAM":RAM}, ignore_index = True)
+                storage.to_csv('data/memReps5.csv')
+                os.remove(file_name)
+
+
+storage.to_csv('memRepsFinal5.csv')
 
 
 
