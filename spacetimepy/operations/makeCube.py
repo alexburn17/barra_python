@@ -56,6 +56,7 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
             obj = data.get_GDAL_data()[i]
             bandNum = data.get_band_number()[i]
 
+
             tempMat.append(tempArray)
             numBands.append(bandNum)
 
@@ -63,13 +64,9 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
                 # build vrt object
                 dataList.append(gdal.BuildVRT("", obj, bandList = [j+1]))
 
-
-
         # split meta data cube and data by number of bands
         metaDataSplit = split_list(input = dataList, index = numBands)
         dataSplit = split_list(input = tempMat, index = numBands)
-
-
 
         # if files are one variable to stack
         if organizeFiles == "filestotime" and organizeBands == "bandstotime":
