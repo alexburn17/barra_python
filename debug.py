@@ -327,14 +327,14 @@ warnings.simplefilter(action='ignore', category=FutureWarning)
 # PIXEL SIZE PARAMETER SWEEP
 ######################################################################################################################
 
-# the first month of the future
+# the first month of the future 12x12x25
 future_path = "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/"
 firstMonth = glob.glob(future_path+"*.tif")
 
 # create variables for loop
 #pixel_size = np.linspace(start = 1, stop = .000001, num=30) # pixel sizes
 
-pixel_size = [0.0000083333333, 0.000005]
+pixel_size = [0.00083333333, 0.0005, 0.0001, 0.000083333333, 0.00005, 0.00001]
 
 epsg = [4326, 4979] # EPSG codes 4979,
 methods = ["near", "average", "lanczos"] # Aggregation Methods\  "average", "lanczos"
@@ -410,11 +410,11 @@ for pixel in pixel_size:
 
 
                 storage = storage.append({"EPSG":code, "ALGORITHM":alg, "PIXEL":pixel, "SECONDS":sec, "RAM":RAM, "PROGRAM":soft}, ignore_index = True)
-                storage.to_csv('data/memReps8.csv')
+                storage.to_csv('data/memReps8test.csv')
                 os.remove(file_name)
 
 
-storage.to_csv('memRepsFinal8.csv')
+storage.to_csv('memRepsFinal8test.csv')
 
 
 

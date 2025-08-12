@@ -12,11 +12,11 @@ library(sf)
 library(gridExtra)
 
 # set directory
-setwd("/Users/pburnham/Documents/GitHub/barra_python")
+setwd("/Users/pburnham/Documents/GitHub/barra_python/data")
 MainStates <- map_data("state")
 
 # read in data
-data <- read.table("test_paramSweep.csv", header=T, sep = ",", stringsAsFactors = FALSE)
+data <- read.table("fullReps.csv", header=T, sep = ",", stringsAsFactors = FALSE)
 data$EPSG <- as.character(data$EPSG) # make a char variable
 pre <- read.table("preScale.csv", header=T, sep = ",", stringsAsFactors = FALSE)
 future <- read.table("future_est.csv", header=T, sep = ",", stringsAsFactors = FALSE)
@@ -26,7 +26,7 @@ mem <- read.table("mem.csv", header=T, sep = ",", stringsAsFactors = FALSE)
 memUse <- read.table("mem1.csv", header=T, sep = ",", stringsAsFactors = FALSE)
 memReps <- read.table("memReps.csv", header=T, sep = ",", stringsAsFactors = FALSE)
 times <- read.table("pythonTimes2.csv", header=T, sep = ",", stringsAsFactors = FALSE)
-
+dat <- read.table("sweepMag.csv", header=T, sep = ",", stringsAsFactors = FALSE)
 
 pre$value <- pre$value*.1-273.15
 future$value <- future$value*.1-273.15
@@ -94,25 +94,74 @@ grid.arrange(
 
 
 
+data
 
 
+summary <- data %>% # operate on the dataframe (ds_2021) and assign to new object (pltN)
+  dplyr::group_by(EPSG, ALGORITHM, PIXEL, PROGRAM, MAG, ORDER) %>% # pick variables to group by
+  dplyr::summarise(
+    
+    SECONDS = mean(SECONDS, na.rm=T), # mean
+    RAM = mean(RAM, na.rm=T), # mean
+    
+  ) 
+
+summary <- summary[!summary$MAG == "",]
+
+# plot param sweep
+ggplot(summary, aes(x=as.factor(round(PIXEL, digits = 4)), y=SECONDS, group=MAG)) +
+  geom_line(aes(color=MAG), size=2)+
+  geom_point(aes(color=MAG), size = .1)+
+  theme_minimal(base_size = 17) +
+  theme(legend.position="top", 
+        legend.key.width=unit(.3, "in")) +
+  scale_y_continuous(trans='log10') +
+  labs(y="Run Time (s)", x="Pixel Size (degrees)", color="Group:") +
+  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1)) +
+  facet_grid(vars(ALGORITHM), vars(PROGRAM)) 
 
 
 # plot param sweep
-ggplot(data, aes(x=PIXEL, y=SECONDS, group=ALGORITHM)) +
+ggplot(summary, aes(x=as.factor(round(PIXEL, digits = 4)), y=RAM, group=MAG)) +
+  geom_line(aes(color=MAG), size=2)+
+  geom_point(aes(color=MAG), size = .1)+
+  theme_minimal(base_size = 17) +
+  theme(legend.position="top", 
+        legend.key.width=unit(.3, "in")) +
+  scale_y_continuous(trans='log10') +
+  labs(y="Memory Use (GB)", x="Pixel Size (degrees)", color="Group:") +
+  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1)) +
+  facet_grid(vars(ALGORITHM), vars(PROGRAM)) 
+
+
+# plot param sweep
+ggplot(summary, aes(x=PIXEL, y=SECONDS, group=ALGORITHM)) +
   geom_line(aes(color=ALGORITHM), size=2)+
   geom_point(aes(color=ALGORITHM), size = .1)+
   theme_minimal(base_size = 17) +
-  facet_wrap(~ EPSG) +
+  facet_grid(EPSG ~ PROGRAM) +
   theme(legend.position="top", 
         legend.key.width=unit(.3, "in")) +
   scale_y_continuous(trans='log10') +
   labs(y="Run Time (s)", x="Pixel Size (degrees)", color="Algorithm:")
+
+
+
+# plot param sweep
+ggplot(summary, aes(x=PIXEL, y=RAM, group=ALGORITHM)) +
+  geom_line(aes(color=ALGORITHM), size=2)+
+  geom_point(aes(color=ALGORITHM), size = .1)+
+  theme_minimal(base_size = 17) +
+  facet_grid(EPSG ~ PROGRAM) +
+  theme(legend.position="top", 
+        legend.key.width=unit(.3, "in")) +
+  scale_y_continuous(trans='log10') +
+  labs(y="Memory Use (GB)", x="Pixel Size (degrees)", color="Algorithm:")
   
 
 
 # plot param sweep
-ggplot(mem, aes(x=PIXEL, y=SECONDS, group=MEM)) +
+ggplot(summary, aes(x=PIXEL, y=SECONDS, group=MEM)) +
   geom_line(aes(color=MEM), size=2)+
   geom_point(aes(color=MEM), size = .1)+
   theme_minimal(base_size = 17) +
@@ -149,6 +198,8 @@ summary <- timesLong %>% # operate on the dataframe (ds_2021) and assign to new 
   ) 
 
 
+
+
 ggplot(summary) +
   geom_bar( aes(x=library, y=mean), stat="identity", fill="deepskyblue") +
   geom_errorbar( aes(x=library, y=mean, ymin=mean-sd, ymax=mean+sd), width=0.2, colour="black", size=1) +
@@ -165,5 +216,55 @@ ggplot(summary) +
          axis.text.y.right = element_text(color = "deeppink4"),
          axis.title.y.right = element_text(colour = "deeppink4"))
   
-  
+
+# plot param sweep
+ggplot(summary, aes(x=as.factor(round(PIXEL, digits = 4)), y=SECONDS, group=MAG)) +
+  geom_line(aes(color=MAG), size=2)+
+  geom_point(aes(color=MAG), size = .1)+
+  theme_minimal(base_size = 17) +
+  theme(legend.position="top", 
+        legend.key.width=unit(.3, "in")) +
+  scale_y_continuous(trans='log10') +
+  labs(y="Run Time (s)", x="Pixel Size (degrees)", color="Group:") +
+  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1)) +
+  facet_grid(vars(ALGORITHM), vars(EPSG)) 
+
+
+# plot param sweep
+ggplot(dat, aes(x=as.factor(round(PIXEL, digits = 4)), y=RAM, group=MAG)) +
+  geom_line(aes(color=MAG), size=2)+
+  geom_point(aes(color=MAG), size = .1)+
+  theme_minimal(base_size = 17) +
+  theme(legend.position="top", 
+        legend.key.width=unit(.3, "in")) +
+  labs(y="Memory (gb)", x="Pixel Size (degrees)", color="Group:") +
+  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1)) +
+  facet_grid(vars(ALGORITHM), vars(EPSG))
+
+
+
+
+# plot param sweep
+ggplot(dat, aes(x=ORDER, y=SECONDS, group=MAG)) +
+  geom_line(aes(color=MAG), size=2)+
+  geom_point(aes(color=MAG), size = .1)+
+  theme_minimal(base_size = 17) +
+  theme(legend.position="top", 
+        legend.key.width=unit(.3, "in")) +
+  scale_y_continuous(trans='log10') +
+  labs(y="Run Time (s)", x="Pixel Size (order of magnitude)", color="Group:") +
+  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1)) +
+  facet_grid(vars(ALGORITHM), vars(EPSG)) 
+
+# plot param sweep
+ggplot(dat, aes(x=ORDER, y=RAM, group=MAG)) +
+  geom_line(aes(color=MAG), size=2)+
+  geom_point(aes(color=MAG), size = .1)+
+  theme_minimal(base_size = 17) +
+  theme(legend.position="top", 
+        legend.key.width=unit(.3, "in")) +
+  labs(y="Memory (gb)", x="Pixel Size (order of magnitude)", color="Group:") +
+  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1)) +
+  facet_grid(vars(ALGORITHM), vars(EPSG)) 
+
 
