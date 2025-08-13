@@ -239,7 +239,7 @@ class file_object(object):
         return self.fileSize
 
 
-    def get_data_array(self): # this is slow (SPEED IT UP)
+    def get_data_array(self):
 
         outList = []
 
@@ -248,21 +248,14 @@ class file_object(object):
             tempMat = []
             obj = self.spacetimepyObject[0][i]
 
-            band_count = self.get_band_number()[i]
 
-            for j in range(band_count):
+            outMat = obj.ReadAsArray()
 
-                band = obj.GetRasterBand(j+1).ReadAsArray()
-                tempMat.append(band)
 
-            outMat = np.stack(tempMat, axis=2)
             outList.append(outMat)
 
 
         return outList
-
-
-
 
 
     def get_shapeval(self):
