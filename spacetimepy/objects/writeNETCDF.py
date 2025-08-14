@@ -47,12 +47,12 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, organizeBands, vars=Non
 
             # is it a list of arrays or a dictionary (XARRAY)
             if "<class 'dict'>" in str(type(dataset)):
-                ds.variables[vars[i]][:] = np.moveaxis(dataset[vars[i]], 2, 0)
+                ds.variables[vars[i]][:] = dataset[vars[i]] #np.moveaxis(, 2, 0)
             else:
                 if numVars < 3:
                     ds.variables[vars[i]][:] = dataset[i]
                 else:
-                    ds.variables[vars[i]][:] = np.moveaxis(dataset[i], 2, 0)
+                    ds.variables[vars[i]][:] = dataset[i] #np.moveaxis(, 2, 0)
 
 
         if str(type(timeObj)) == "<class 'numpy.ndarray'>":
