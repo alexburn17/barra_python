@@ -175,23 +175,23 @@ start_time = t.time()
 
 
 # load data
-#ds_future = read_data(future_files) # read data
+ds_future = read_data(future_files) # read data
 ds_past = read_data(past_files) # read data
 
 # align files
-#future = raster_align(data = ds_future, SRS = 4326, resolution = 0.083333333, method = "corners", ul = [-74, 48], lr = [-66, 42])
-past = raster_align(data = ds_past, SRS = 4326, resolution = 0.083333333, method = "corners", ul = [-74, 48], lr = [-66, 42])
+future = raster_align(data = ds_future, SRS = 4326, resolution = 0.083333333, method = "corners", ul = [-74, 48], lr = [-66, 42])
+#past = raster_align(data = ds_past, SRS = 4326, resolution = 0.083333333, method = "corners", ul = [-74, 48], lr = [-66, 42])
 
 # make time vecs
-#futureTime = cube_time(start="2040-1-1", length=1, scale = "month") # create spacetime time object
-pastTime = cube_time(start="2019-1-1", length=365, scale = "day") # create spacetime time object
+futureTime = cube_time(start="2040-1-1", length=1, scale = "month") # create spacetime time object
+#pastTime = cube_time(start="2019-1-1", length=1, scale = "day") # create spacetime time object
 
 
 # make cubes
-#future = make_cube(data = future, fileName = "test1.nc4", organizeFiles = "filestovar", organizeBands = "bandstotime", timeObj = futureTime)
-past = make_cube(data = past, fileName = "test2.nc4", organizeFiles = "filestovar", organizeBands = "bandstotime", timeObj = pastTime)
+future = make_cube(data = future, fileName = "test1.nc4", organizeFiles = "filestotime", organizeBands = "bandstovar", timeObj = futureTime)
+#past = make_cube(data = past, fileName = "test2.nc4", organizeFiles = "filestotime", organizeBands = "bandstovar", timeObj = pastTime)
 
-print(past.get_data_array())
+#print(past.get_data_array())
 
 # need to fix shape issues with other organizations
 

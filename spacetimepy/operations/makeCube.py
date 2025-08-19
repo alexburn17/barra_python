@@ -103,9 +103,13 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
             # stack the arrays
             stacked = np.stack(dataMerge)
 
+            print(stacked.shape)
+
             # change indexes
             # Var, Lat, Lon, Time -> Time, Lat, Lon, Var
-            arranged = np.moveaxis(stacked, [3,0], [0,3])
+            arranged = np.moveaxis(stacked, 0, 3)
+
+            print(arranged.shape)
 
             #split into a list of arrays for each variable instead of for time
             dataOut = split_list(arranged, [1]*len(varNames), squeeze = True)
