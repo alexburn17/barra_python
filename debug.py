@@ -25,6 +25,12 @@ import time as t
 from itertools import accumulate
 from datetime import datetime, timedelta
 
+
+from osgeo import gdal
+from osgeo import osr
+import numpy as np
+import netCDF4 as nc
+
 import warnings
 warnings.simplefilter(action='ignore', category=FutureWarning)
 
@@ -321,14 +327,14 @@ warnings.simplefilter(action='ignore', category=FutureWarning)
 # PIXEL SIZE PARAMETER SWEEP
 ######################################################################################################################
 
-# the first month of the future
+# the first month of the future 12x12x25
 future_path = "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/"
 firstMonth = glob.glob(future_path+"*.tif")
 
 # create variables for loop
 #pixel_size = np.linspace(start = 1, stop = .000001, num=30) # pixel sizes
 
-pixel_size = [0.00001, 0.000083333333, 0.00005]#[1, 0.01, 0.001, 0.0001, 0.83333333, 0.083333333, 0.0083333333, 0.00083333333, .5, 0.05, 0.005, 0.0005]
+pixel_size = [0.00083333333, 0.0005, 0.0001, 0.000083333333, 0.00005, 0.00001]
 
 epsg = [4326, 4979] # EPSG codes 4979,
 methods = ["near", "average", "lanczos"] # Aggregation Methods\  "average", "lanczos"
@@ -336,7 +342,7 @@ reps = 1
 
 # storage
 lnth = len(pixel_size) * len(epsg) * len(methods) * reps
-storage = pd.DataFrame(columns = ["EPSG", "ALGORITHM", "PIXEL","SECONDS", "RAM"])
+storage = pd.DataFrame(columns = ["EPSG", "ALGORITHM", "PIXEL","SECONDS", "RAM", "PROGRAM"])
 
 counter = 0
 
@@ -349,27 +355,66 @@ for pixel in pixel_size:
                 print(pixel)
                 counter = counter + 1
 
-                first = read_data([firstMonth[0]])
-                first = raster_align(data = first, SRS = code, resolution = pixel, algorithm = alg)
-                first = raster_trim(first, method = "corners", ul = [-74, 48], lr = [-66, 42])
-                dateTimes = cube_time(start = "2040-1-1", length = 1, scale = "month") # create spacetime time object
+
 
                 file_name = "data/" + "pixel_" + str(pixel) + "_" + alg + "_" + str(code) + str(r) + ".nc4"
 
                 tic = t.perf_counter()
-                make_cube(data = first, fileName = file_name, organizeFiles = "filestotime", organizeBands = "bandstotime", timeObj = dateTimes)
+
+                  # Spacetime
+#                 first = read_data([firstMonth[0]])
+#                 first = raster_align(data = first, SRS = code, resolution = pixel, algorithm = alg)
+#                 first = raster_trim(first, method = "corners", ul = [-74, 48], lr = [-66, 42])
+#                 dateTimes = cube_time(start = "2040-1-1", length = 1, scale = "month") # create spacetime time object
+#                 make_cube(data = first, fileName = file_name, organizeFiles = "filestotime", organizeBands = "bandstotime", timeObj = dateTimes)
+                # load gdal dataset
+                clim_files = [] # list of datasets
+                for file in firstMonth:
+                    clim_files.append(gdal.Open(file))
+                soft = "GDAL"
+                clim_files = [clim_files[0]]
+                crop_bounds = [-74, 42, -66, 48]
+
+                # rescale data
+                pixel_ds = []
+                for file in clim_files:
+
+                    SRS_code = "EPSG:" + str(code)
+                    pixel_ds.append(gdal.Warp(file_name, file, targetAlignedPixels=True, format='VRT', dstSRS=SRS_code,
+                    xRes=pixel, yRes=-pixel, resampleAlg=alg, outputBounds=crop_bounds, cropToCutline=True))
+
+
+
+                # extract time, lat, lon and data for each dataset
+                # get lat and lon
+                def lat_lon_extract(data):
+                    # get geotrans data
+                    ulx, xpix, xskew, uly, yskew, ypix  = data.GetGeoTransform()
+                    # get lat and lon vectors
+                    my=np.arange(start=0, stop=data.RasterYSize)
+                    mx=np.arange(start=0, stop=data.RasterXSize)
+                    latVec = np.multiply(my, ypix) + uly
+                    lonVec = np.multiply(mx, xpix) + ulx
+                    return latVec, lonVec
+
+                lat_f, lon_f = lat_lon_extract(data = pixel_ds[0]) # FUTURE
+                lat_p, lon_p = lat_lon_extract(data = pixel_ds[-1]) # PAST
+
+                mat = pixel_ds[0].ReadAsArray()
+
+
                 toc = t.perf_counter()
                 sec = toc-tic
 
                 RAM = psutil.virtual_memory().available / (1024.0 ** 3)
 
 
-                storage = storage.append({"EPSG":code, "ALGORITHM":alg, "PIXEL":pixel, "SECONDS":sec, "RAM":RAM}, ignore_index = True)
-                storage.to_csv('data/memReps5.csv')
+                storage = storage.append({"EPSG":code, "ALGORITHM":alg, "PIXEL":pixel, "SECONDS":sec, "RAM":RAM, "PROGRAM":soft}, ignore_index = True)
+                storage.to_csv('data/memReps8test.csv')
                 os.remove(file_name)
 
 
-storage.to_csv('memRepsFinal5.csv')
+storage.to_csv('memRepsFinal8test.csv')
 
 
 

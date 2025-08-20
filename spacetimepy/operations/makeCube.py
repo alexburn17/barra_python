@@ -15,7 +15,6 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
 
     if "file_object" in str(type(data)):
 
-
         # merge gdal datasets to one interum gdal cube
         dataList = []
         tempMat = []
@@ -51,7 +50,7 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
 
         for i in range(index):
 
-            tempArray = array[i] # this is the big time sink in the program
+            tempArray = array[i]
 
             obj = data.get_GDAL_data()[i]
             bandNum = data.get_band_number()[i]
@@ -68,11 +67,17 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
         metaDataSplit = split_list(input = dataList, index = numBands)
         dataSplit = split_list(input = tempMat, index = numBands)
 
+
+
         # if files are one variable to stack
         if organizeFiles == "filestotime" and organizeBands == "bandstotime":
 
-
             outMat = np.dstack(tempMat) # stack data arrays
+
+            # make time slice always last
+            t = len(time)
+            outMat = move_time_to_first(outMat, t)
+
             fullCube = gdal.BuildVRT("", dataList, separate=True) # make a virtual cube for vrt layers
             gdalCube = cube_meta(fullCube) # make gdal cube to query data and metadata
 
@@ -98,9 +103,13 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
             # stack the arrays
             stacked = np.stack(dataMerge)
 
+            print(stacked.shape)
+
             # change indexes
             # Var, Lat, Lon, Time -> Time, Lat, Lon, Var
-            arranged = np.moveaxis(stacked, [3,0], [0,3])
+            arranged = np.moveaxis(stacked, 0, 3)
+
+            print(arranged.shape)
 
             #split into a list of arrays for each variable instead of for time
             dataOut = split_list(arranged, [1]*len(varNames), squeeze = True)
@@ -143,7 +152,6 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
         # if files are each one variable
         if organizeFiles == "filestovar" and organizeBands == "bandstotime": # 0.037 seconds
 
-
             # merge data and metadata
             metaDataMerge = merge_layers(metaDataSplit, raster=True) # 0.0029 seconds
 
@@ -160,8 +168,6 @@ def make_cube(data = None, fileName = None, organizeFiles="filestotime", organiz
             if varNames == None: # 0.0000021
                 names = list(range(len(gdalCube)))
                 varNames = list(map(str, names))
-
-
 
             # 0.0239 seconds SECOND SLOWEST SECTION
             preCube = write_netcdf(cube=gdalCube[0], dataset=dataMerge, fileName=fileName, organizeFiles = "filestovar", organizeBands="bandstotime", vars=varNames, timeObj = time) # make netcdf4 cube
@@ -232,3 +238,15 @@ def merge_layers(data, raster=False):
 
 #################################################
 
+
+#################################################
+# helper function to ensure time slice is shaped correctly
+def move_time_to_first(arr, t):
+
+    matches = [i for i, size in enumerate(arr.shape) if size == t]
+    if len(matches) != 1:
+        raise ValueError(f"Expected exactly one axis of length {t}, found {len(matches)}")
+
+    time_axis = matches[0]
+    return np.moveaxis(arr, time_axis, 0)
+#################################################

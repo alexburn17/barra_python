@@ -5,7 +5,7 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, organizeBands, vars=Non
 
     ds = nc.Dataset(fileName, 'w', format='NETCDF4')
 
-    # inmtialize vars by creating dimensions
+    # intialize vars by creating dimensions
     time = ds.createDimension('time', len(timeObj)) # no time var in this case
     lat = ds.createDimension('lat', cube.get_dims()[1])
     lon = ds.createDimension('lon', cube.get_dims()[0])
@@ -29,12 +29,11 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, organizeBands, vars=Non
     crs = ds.createVariable('spatial_ref', 'i4')
     crs.spatial_ref = cube.get_spatial_ref()
 
-
     # each file is a variable
     ############################################################################################
     numVars = len(dataset[0].shape)
 
-    if organizeFiles == "filestovar" or organizeBands=="bandstovar":
+    if organizeFiles == "filestovar" or organizeBands == "bandstovar":
         
         for i in range(len(vars)):
 
@@ -46,15 +45,14 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, organizeBands, vars=Non
             else:
                 value.missing = -9999
 
-
             # is it a list of arrays or a dictionary (XARRAY)
             if "<class 'dict'>" in str(type(dataset)):
-                ds.variables[vars[i]][:] = np.moveaxis(dataset[vars[i]], 2, 0)
+                ds.variables[vars[i]][:] = dataset[vars[i]] #np.moveaxis(, 2, 0)
             else:
                 if numVars < 3:
                     ds.variables[vars[i]][:] = dataset[i]
                 else:
-                    ds.variables[vars[i]][:] = np.moveaxis(dataset[i], 2, 0)
+                    ds.variables[vars[i]][:] = dataset[i] #np.moveaxis(, 2, 0)
 
 
         if str(type(timeObj)) == "<class 'numpy.ndarray'>":
@@ -81,7 +79,9 @@ def write_netcdf(cube, dataset, fileName, organizeFiles, organizeBands, vars=Non
             value = ds.createVariable('value', 'f4', ('time', 'lat', 'lon',))
         else:
             value = ds.createVariable('value', 'f4', ('time', 'lat', 'lon',))
-            dataset = np.moveaxis(dataset, 2, 0)
+
+
+            #dataset = np.moveaxis(dataset, 0, -1)
 
         value.code =  cube.get_epsg_code()
         if cube.get_nodata_value() != None:
