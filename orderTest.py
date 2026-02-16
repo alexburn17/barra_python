@@ -188,7 +188,7 @@ futureTime = cube_time(start="2040-1-1", length=1, scale = "month") # create spa
 
 
 # make cubes
-future = make_cube(data = future, fileName = "test1.nc4", organizeFiles = "filestotime", organizeBands = "bandstovar", timeObj = futureTime)
+future = make_cube(data = future, fileName = "test1.nc4", organizeFiles = "filestotime", organizeBands = "bandstotime")
 #past = make_cube(data = past, fileName = "test2.nc4", organizeFiles = "filestotime", organizeBands = "bandstovar", timeObj = pastTime)
 
 #print(past.get_data_array())
@@ -201,61 +201,61 @@ print("Spacetime: " , space_time)
 
 
 
-#
-#
-#
-#
-# # GDAL
-# ########################################################################################################################
-# from osgeo import gdal
-# from osgeo import osr
-# import numpy as np
-# import netCDF4 as nc
-#
-# # load gdal dataset
-# clim_files = [] # list of datasets
-# for file in future_files:
-#     clim_files.append(gdal.Open(file))
-#
-# clim_files.append(gdal.Open(past_files[0])) # past data as last file in list
-#
-# start_time = t.time()
-#
-# crop_bounds = [-74, 42, -66, 48]
-#
-# # rescale data
-# pixel_ds = []
-# for file in clim_files:
-#     pixel_ds.append(gdal.Warp('', file, targetAlignedPixels=True, format='VRT', dstSRS="EPSG:4326",
-#     xRes=0.083333333, yRes=-0.083333333, resampleAlg="near", outputBounds=crop_bounds, cropToCutline=True))
-#
-# # extract time, lat, lon and data for each dataset
-# # get lat and lon
-# def lat_lon_extract(data):
-#     # get geotrans data
-#     ulx, xpix, xskew, uly, yskew, ypix  = data.GetGeoTransform()
-#     # get lat and lon vectors
-#     my=np.arange(start=0, stop=data.RasterYSize)
-#     mx=np.arange(start=0, stop=data.RasterXSize)
-#     latVec = np.multiply(my, ypix) + uly
-#     lonVec = np.multiply(mx, xpix) + ulx
-#     return latVec, lonVec
-#
-# lat_f, lon_f = lat_lon_extract(data = pixel_ds[0]) # FUTURE
-# lat_p, lon_p = lat_lon_extract(data = pixel_ds[-1]) # PAST
-#
-#
-# # get  future data
-# tempMat = []
-# for i in range(len(pixel_ds)-1):
-#     band = pixel_ds[i].ReadAsArray()
-#     tempMat.append(band)
-# future_dat = np.stack(tempMat, axis=2)
-#
-# #get past data
-# past_dat = np.transpose(pixel_ds[-1].ReadAsArray(), (1,2,0))
-#
-# end_time = t.time()
-# st = end_time - start_time
-# print("GDAL:", st)
-#
+
+
+
+
+# GDAL
+########################################################################################################################
+from osgeo import gdal
+from osgeo import osr
+import numpy as np
+import netCDF4 as nc
+
+# load gdal dataset
+clim_files = [] # list of datasets
+for file in future_files:
+    clim_files.append(gdal.Open(file))
+
+clim_files.append(gdal.Open(past_files[0])) # past data as last file in list
+
+start_time = t.time()
+
+crop_bounds = [-74, 42, -66, 48]
+
+# rescale data
+pixel_ds = []
+for file in clim_files:
+    pixel_ds.append(gdal.Warp('', file, targetAlignedPixels=True, format='VRT', dstSRS="EPSG:4326",
+    xRes=0.083333333, yRes=-0.083333333, resampleAlg="near", outputBounds=crop_bounds, cropToCutline=True))
+
+# extract time, lat, lon and data for each dataset
+# get lat and lon
+def lat_lon_extract(data):
+    # get geotrans data
+    ulx, xpix, xskew, uly, yskew, ypix  = data.GetGeoTransform()
+    # get lat and lon vectors
+    my=np.arange(start=0, stop=data.RasterYSize)
+    mx=np.arange(start=0, stop=data.RasterXSize)
+    latVec = np.multiply(my, ypix) + uly
+    lonVec = np.multiply(mx, xpix) + ulx
+    return latVec, lonVec
+
+lat_f, lon_f = lat_lon_extract(data = pixel_ds[0]) # FUTURE
+lat_p, lon_p = lat_lon_extract(data = pixel_ds[-1]) # PAST
+
+
+# get  future data
+tempMat = []
+for i in range(len(pixel_ds)-1):
+    band = pixel_ds[i].ReadAsArray()
+    tempMat.append(band)
+future_dat = np.stack(tempMat, axis=2)
+
+#get past data
+#past_dat = np.transpose(pixel_ds[-1].ReadAsArray(), (1,2,0))
+
+end_time = t.time()
+st = end_time - start_time
+print("GDAL:", st)
+
