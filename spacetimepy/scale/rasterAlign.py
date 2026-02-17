@@ -39,13 +39,18 @@ def raster_align(data=None, resolution="min", SRS=4326, noneVal=None, algorithm=
     # list for pixel sizes after rescaled
     reso = []
 
-    # create a list of rasters in first column
+    # create a list of rasters in first column (lazy)
     for i in range(objSize):
-        dataMat[0][i] = data.get_GDAL_data()[i]
+        ds = data.get_GDAL_data()[i]
 
-        # get list of resolutions
-        ps = gdal.Warp('', dataMat[0][i], dstSRS=SRS_code, format='VRT')
-        reso.append(ps.GetGeoTransform()[1])
+        if hasattr(ds, 'to_gdal_memory'):
+            # create a VRT for just the first time slice (lazy)
+            mem_ds = ds.to_gdal_memory(time_slice=0)
+        else:
+            mem_ds = ds  # real GDAL raster
+
+        dataMat[0][i] = mem_ds
+        reso.append(mem_ds.GetGeoTransform()[1])
 
 
     # pick the resolution
@@ -128,9 +133,20 @@ def raster_align(data=None, resolution="min", SRS=4326, noneVal=None, algorithm=
 
     # do transformation and alignment
     for i in range(objSize):
-        dataMat[1][i] = gdal.Warp('', dataMat[0][i], targetAlignedPixels=True, dstSRS=SRS_code, format='VRT',
-        xRes=resolution, yRes=-resolution, dstNodata=noneVal, resampleAlg=algorithm, outputBounds=crop_bounds, cropToCutline=True)
+        ds = dataMat[0][i]
 
+        if hasattr(ds, 'to_gdal_memory'):
+            # Warp only the slice (or loop slices if needed)
+            src = ds.to_gdal_memory(time_slice=0)
+        else:
+            src = ds
+
+        dataMat[1][i] = gdal.Warp('', src, targetAlignedPixels=True, dstSRS=SRS_code, format='VRT',
+                               xRes=resolution, yRes=-resolution, dstNodata=noneVal,
+                               resampleAlg=algorithm, outputBounds=crop_bounds,
+                               cropToCutline=True)
+
+  
     # make a cube object
     outObj = file_object(dataMat[1], data.get_file_size())
 
