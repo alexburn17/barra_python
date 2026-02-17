@@ -3,7 +3,6 @@ from osgeo import osr
 import numpy as np
 import netCDF4 as nc
 import time as t
-import xarray as xr
 
 
 class file_object(object):
@@ -249,14 +248,14 @@ class file_object(object):
             tempMat = []
             obj = self.spacetimepyObject[0][i]
 
-            
+
             outMat = obj.ReadAsArray()
 
 
             outList.append(outMat)
 
 
-        return outMat
+        return outList
 
 
     def get_shapeval(self):
