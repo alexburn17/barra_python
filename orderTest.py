@@ -127,7 +127,6 @@
 # plt.imshow(x) # plotting by columns
 # plt.show()
 
-
 from __future__ import division
 
 from spacetimepy.input.readData import read_data
@@ -163,6 +162,9 @@ from osgeo import gdal
 from osgeo import osr
 
 
+import spacetimepy as sp
+
+
 # read in data set
 ########################################################################################################################
 future_path = "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/"
@@ -175,12 +177,12 @@ start_time = t.time()
 
 
 # load data
-ds_future = read_data(future_files) # read data
-ds_past = read_data(past_files) # read data
+ds_future = sp.read_data(future_files) # read data
+ds_past = sp.read_data(past_files) # read data
 
 # align files
-future = raster_align(data = ds_future, SRS = 4326, resolution = 0.083333333, method = "corners", ul = [-74, 48], lr = [-66, 42])
-past = raster_align(data = ds_past, SRS = 4326, resolution = 0.083333333, method = "corners", ul = [-74, 48], lr = [-66, 42])
+future = sp.raster_align(data = ds_future, SRS = 4326, resolution = 0.083333333, method = "corners", ul = [-74, 48], lr = [-66, 42])
+past = sp.raster_align(data = ds_past, SRS = 4326, resolution = 0.083333333, method = "corners", ul = [-74, 48], lr = [-66, 42])
 
 # make time vecs
 futureTime = cube_time(start="2040-1-1", length=1, scale = "month") # create spacetime time object
