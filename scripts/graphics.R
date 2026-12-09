@@ -97,10 +97,54 @@ grid.arrange(
 
 
 
+<<<<<<< Updated upstream
 
 
 # plot param sweep
 ggplot(data, aes(x=PIXEL, y=SECONDS, group=ALGORITHM)) +
+=======
+summary <- data %>% # operate on the dataframe (ds_2021) and assign to new object (pltN)
+  dplyr::group_by(EPSG, ALGORITHM, PIXEL, PROGRAM, MAG, ORDER) %>% # pick variables to group by
+  dplyr::summarise(
+    
+    SECONDS = mean(SECONDS, na.rm=T), # mean
+    RAM = mean(RAM, na.rm=T), # mean
+    
+  ) 
+
+summary <- summary[!summary$MAG == "",]
+
+sum2 <- summary[summary$EPSG==4326,]
+
+# plot param sweep
+ggplot(sum2, aes(x=as.factor(round(PIXEL, digits = 4)), y=SECONDS, group=MAG)) +
+  geom_line(aes(color=MAG), size=2)+
+  geom_point(aes(color=MAG), size = .1)+
+  theme_minimal(base_size = 17) +
+  theme(legend.position="top", 
+        legend.key.width=unit(.3, "in")) +
+  scale_y_continuous(trans='log10') +
+  labs(y="Run Time (s)", x="Pixel Size (degrees)", color="Group:") +
+  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1)) +
+  facet_grid(vars(ALGORITHM), vars(PROGRAM)) 
+
+
+# plot param sweep
+ggplot(sum2, aes(x=as.factor(round(PIXEL, digits = 4)), y=RAM, group=MAG)) +
+  geom_line(aes(color=MAG), size=2)+
+  geom_point(aes(color=MAG), size = .1)+
+  theme_minimal(base_size = 17) +
+  theme(legend.position="top", 
+        legend.key.width=unit(.3, "in")) +
+  scale_y_continuous(trans='log10') +
+  labs(y="Memory Use (GB)", x="Pixel Size (degrees)", color="Group:") +
+  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1)) +
+  facet_grid(vars(ALGORITHM), vars(PROGRAM)) 
+
+
+# plot param sweep
+ggplot(summary, aes(x=PIXEL, y=SECONDS, group=ALGORITHM)) +
+>>>>>>> Stashed changes
   geom_line(aes(color=ALGORITHM), size=2)+
   geom_point(aes(color=ALGORITHM), size = .1)+
   theme_minimal(base_size = 17) +
@@ -110,6 +154,10 @@ ggplot(data, aes(x=PIXEL, y=SECONDS, group=ALGORITHM)) +
   scale_y_continuous(trans='log10') +
   labs(y="Run Time (s)", x="Pixel Size (degrees)", color="Algorithm:")
   
+
+
+
+
 
 
 # plot param sweep
@@ -150,6 +198,12 @@ summary <- timesLong %>% # operate on the dataframe (ds_2021) and assign to new 
   ) 
 
 
+<<<<<<< Updated upstream
+=======
+summary
+
+
+>>>>>>> Stashed changes
 ggplot(summary) +
   geom_bar( aes(x=library, y=mean), stat="identity", fill="deepskyblue") +
   geom_errorbar( aes(x=library, y=mean, ymin=mean-sd, ymax=mean+sd), width=0.2, colour="black", size=1) +
@@ -168,8 +222,13 @@ ggplot(summary) +
   
   
 
+
 # plot param sweep
+<<<<<<< Updated upstream
 ggplot(dat, aes(x=as.factor(round(PIXEL, digits = 4)), y=SECONDS, group=MAG)) +
+=======
+ggplot(sum2, aes(x=as.factor(round(PIXEL, digits = 4)), y=SECONDS, group=MAG)) +
+>>>>>>> Stashed changes
   geom_line(aes(color=MAG), size=2)+
   geom_point(aes(color=MAG), size = .1)+
   theme_minimal(base_size = 17) +
@@ -178,7 +237,7 @@ ggplot(dat, aes(x=as.factor(round(PIXEL, digits = 4)), y=SECONDS, group=MAG)) +
   scale_y_continuous(trans='log10') +
   labs(y="Run Time (s)", x="Pixel Size (degrees)", color="Group:") +
   theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1)) +
-  facet_grid(vars(ALGORITHM), vars(EPSG)) 
+  facet_grid(vars(ALGORITHM), vars(PROGRAM)) 
 
 
 # plot param sweep
