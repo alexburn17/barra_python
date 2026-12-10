@@ -77,7 +77,7 @@ print("Benchmark: streamlined GDAL and Rasterio (final output only)")
 # not isolated measurements of disk I/O or raster warping.
 stages = ["input_prep", "monthly_delta", "final_estimate_write", "total"]
 names = ["Spacetime", "GDAL", "Rasterio"]
-n_reps = 2 # change 30 to 2 for a quick test
+n_reps = 20 # change 20 to 2 for a quick test
 time_columns = ["replicate", "library", "stage", "seconds"]
 outTimes = []
 
@@ -436,7 +436,7 @@ for r in range(0, n_reps):
         compare_cubes(r, library, "future_est")
 
     DF = pd.DataFrame(outTimes, columns=time_columns)
-    DF.to_csv(os.path.join(output_dir, "decemberTest_streamlined_stages_long.csv"), index=False)
+    DF.to_csv(os.path.join(output_dir, "decemberTest_streamlined_macbook.csv"), index=False)
 
 print(DF)
 summary = DF.groupby(["library", "stage"], sort=False)["seconds"].agg(["mean", "median", "std"]).reset_index()
