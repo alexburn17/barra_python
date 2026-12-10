@@ -12,7 +12,7 @@ library(sf)
 library(gridExtra)
 
 # set directory
-setwd("/Users/pburnham/Documents/GitHub/barra_python/data")
+setwd("/Users/pburnham/Documents/GitHub/barra_python/")
 #MainStates <- map_data("state")
 
 # read in data
@@ -27,6 +27,14 @@ memUse <- read.table("mem1.csv", header=T, sep = ",", stringsAsFactors = FALSE)
 memReps <- read.table("memReps.csv", header=T, sep = ",", stringsAsFactors = FALSE)
 times <- read.table("pythonTimes2.csv", header=T, sep = ",", stringsAsFactors = FALSE)
 dat <- read.table("sweepMag.csv", header=T, sep = ",", stringsAsFactors = FALSE)
+
+
+
+
+
+
+
+
 
 
 pre$value <- pre$value*.1-273.15
@@ -97,12 +105,8 @@ grid.arrange(
 
 
 
-<<<<<<< Updated upstream
-
-
 # plot param sweep
 ggplot(data, aes(x=PIXEL, y=SECONDS, group=ALGORITHM)) +
-=======
 summary <- data %>% # operate on the dataframe (ds_2021) and assign to new object (pltN)
   dplyr::group_by(EPSG, ALGORITHM, PIXEL, PROGRAM, MAG, ORDER) %>% # pick variables to group by
   dplyr::summarise(
@@ -144,7 +148,7 @@ ggplot(sum2, aes(x=as.factor(round(PIXEL, digits = 4)), y=RAM, group=MAG)) +
 
 # plot param sweep
 ggplot(summary, aes(x=PIXEL, y=SECONDS, group=ALGORITHM)) +
->>>>>>> Stashed changes
+
   geom_line(aes(color=ALGORITHM), size=2)+
   geom_point(aes(color=ALGORITHM), size = .1)+
   theme_minimal(base_size = 17) +
@@ -198,12 +202,7 @@ summary <- timesLong %>% # operate on the dataframe (ds_2021) and assign to new 
   ) 
 
 
-<<<<<<< Updated upstream
-=======
-summary
 
-
->>>>>>> Stashed changes
 ggplot(summary) +
   geom_bar( aes(x=library, y=mean), stat="identity", fill="deepskyblue") +
   geom_errorbar( aes(x=library, y=mean, ymin=mean-sd, ymax=mean+sd), width=0.2, colour="black", size=1) +
@@ -224,11 +223,8 @@ ggplot(summary) +
 
 
 # plot param sweep
-<<<<<<< Updated upstream
-ggplot(dat, aes(x=as.factor(round(PIXEL, digits = 4)), y=SECONDS, group=MAG)) +
-=======
+
 ggplot(sum2, aes(x=as.factor(round(PIXEL, digits = 4)), y=SECONDS, group=MAG)) +
->>>>>>> Stashed changes
   geom_line(aes(color=MAG), size=2)+
   geom_point(aes(color=MAG), size = .1)+
   theme_minimal(base_size = 17) +
@@ -276,3 +272,119 @@ ggplot(dat, aes(x=ORDER, y=RAM, group=MAG)) +
   labs(y="Memory (gb)", x="Pixel Size (order of magnitude)", color="Group:") +
   theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1)) +
   facet_grid(vars(ALGORITHM), vars(EPSG)) 
+
+
+
+
+
+#################################################################
+# NEW
+
+
+# MACBOOK SPEED COMPARISONS
+mb_compare <- read.table("macbook_comparison/december_macbook.csv", header=T, sep = ",", stringsAsFactors = FALSE)
+
+
+# summarize run times
+summ <- mb_compare %>%
+  group_by(library, stage) %>%
+  summarise(
+    mean = mean(seconds),
+    se = sd(seconds) / sqrt(n()),
+    .groups = "drop"
+  )
+
+# order timing intervals
+summ$stage <- factor(
+  summ$stage,
+  levels = c("input_prep", "monthly_delta",
+             "final_estimate_write", "total"),
+  labels = c("Input\nPreparation", "Monthly\nDelta",
+             "Final Estimate\n& Write", "Total")
+)
+
+
+
+# plot speed of case study for three libraries for the macbook data
+ggplot(summ, aes(x = library, y = mean, fill = library)) +
+  geom_col(width = 0.85) +
+  geom_errorbar(
+    aes(ymin = mean - se, ymax = mean + se),
+    width = 0.2,
+    linewidth = 0.8
+  ) +
+  facet_wrap(~stage, scales = "free_y", nrow = 1) +
+  scale_fill_manual(values = c(
+    "GDAL" = "#00BCEB",
+    "Rasterio" = "#910052",
+    "Spacetime" = "#42966B"
+  )) +
+  labs(x = NULL, y = "Run Time (s)") +
+  theme_classic(base_size = 18) +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    strip.background = element_blank(),
+    strip.text = element_text(size = 14),
+    axis.line = element_line(linewidth = 0.8)
+  ) +
+  scale_y_continuous(
+    breaks = scales::breaks_pretty(n = 5),
+    expand = expansion(mult = c(0, 0.10))
+  ) 
+
+
+
+# MAC STUDIO SPEED COMPARISONS
+
+stud_compare <- read.table("macstudio_comparison/decemberTest_studio.csv", header=T, sep = ",", stringsAsFactors = FALSE)
+
+
+# summarize run times
+summ1 <- stud_compare %>%
+  group_by(library, stage) %>%
+  summarise(
+    mean = mean(seconds),
+    se = sd(seconds) / sqrt(n()),
+    .groups = "drop"
+  )
+
+# order timing intervals
+summ1$stage <- factor(
+  summ1$stage,
+  levels = c("input_prep", "monthly_delta",
+             "final_estimate_write", "total"),
+  labels = c("Input\nPreparation", "Monthly\nDelta",
+             "Final Estimate\n& Write", "Total")
+)
+
+
+
+# plot speed of case study for three libraries for the macbook data
+ggplot(summ1, aes(x = library, y = mean, fill = library)) +
+  geom_col(width = 0.85) +
+  geom_errorbar(
+    aes(ymin = mean - se, ymax = mean + se),
+    width = 0.2,
+    linewidth = 0.8
+  ) +
+  facet_wrap(~stage, scales = "free_y", nrow = 1) +
+  scale_fill_manual(values = c(
+    "GDAL" = "#00BCEB",
+    "Rasterio" = "#910052",
+    "Spacetime" = "#42966B"
+  )) +
+  labs(x = NULL, y = "Run Time (s)") +
+  theme_classic(base_size = 18) +
+  theme(
+    legend.position = "none",
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    strip.background = element_blank(),
+    strip.text = element_text(size = 14),
+    axis.line = element_line(linewidth = 0.8)
+  ) +
+  scale_y_continuous(
+    breaks = scales::breaks_pretty(n = 5),
+    expand = expansion(mult = c(0, 0.10))
+  ) 
+
