@@ -10,270 +10,9 @@ library(cowplot)
 library(maps)
 library(sf)
 library(gridExtra)
-
+library(tidyverse)
 # set directory
 setwd("/Users/pburnham/Documents/GitHub/barra_python/")
-#MainStates <- map_data("state")
-
-# read in data
-data <- read.table("test_paramSweep.csv", header=T, sep = ",", stringsAsFactors = FALSE)
-data$EPSG <- as.character(data$EPSG) # make a char variable
-pre <- read.table("preScale.csv", header=T, sep = ",", stringsAsFactors = FALSE)
-future <- read.table("future_est.csv", header=T, sep = ",", stringsAsFactors = FALSE)
-cropped <- read.table("cropped.csv", header=T, sep = ",", stringsAsFactors = FALSE)
-delta <- read.table("delta.csv", header=T, sep = ",", stringsAsFactors = FALSE)
-mem <- read.table("mem.csv", header=T, sep = ",", stringsAsFactors = FALSE)
-memUse <- read.table("mem1.csv", header=T, sep = ",", stringsAsFactors = FALSE)
-memReps <- read.table("memReps.csv", header=T, sep = ",", stringsAsFactors = FALSE)
-times <- read.table("pythonTimes2.csv", header=T, sep = ",", stringsAsFactors = FALSE)
-dat <- read.table("sweepMag.csv", header=T, sep = ",", stringsAsFactors = FALSE)
-
-
-
-
-
-
-
-
-
-
-pre$value <- pre$value*.1-273.15
-future$value <- future$value*.1-273.15
-cropped$value <- cropped$value*.1-273.15
-delta$value <- delta$value*.1-273.15
-
-cropped <- cropped[cropped$time=="2040-01-31",]
-future <- future[future$time=="2019-01-01",]
-delta <- delta[delta$time=="2040-01-31",]
-
-
-
-
-
-
-w <- ggplot() + 
-  geom_tile(data=pre, aes(x=lon,y=lat,fill=value)) +
-  scale_fill_viridis() +
-  theme_minimal(base_size = 22) +
-  labs(x=NULL, y="Latitude", fill="t_max (c)")
- 
-
-c <- ggplot() + 
-  geom_tile(data=cropped, aes(x=lon,y=lat,fill=value)) +
-  scale_fill_viridis() +
-  theme_minimal(base_size = 22) +
-  labs(x="", y="Latitude", fill="t_max (c)")
-
-f <- ggplot() + 
-  geom_tile(data=future, aes(x=lon,y=lat,fill=value)) +
-  scale_fill_viridis() +
-  theme_minimal(base_size = 22) +
-  labs(x="Longitude", y="", fill="t_max (c)")
-
-d <- ggplot() + 
-  geom_tile(data=delta, aes(x=lon,y=lat,fill=value)) +
-  scale_fill_viridis() +
-  theme_minimal(base_size = 22) +
-  labs(x="", y="", fill="t_max (c)")
-
-
-
-get_legend<-function(myggplot){
-  tmp <- ggplot_gtable(ggplot_build(myggplot))
-  leg <- which(sapply(tmp$grobs, function(x) x$name) == "guide-box")
-  legend <- tmp$grobs[[leg]]
-  return(legend)
-}
-
-legend <- get_legend(w)
-legend_c <- get_legend(c)
-
-
-grid.arrange(
-  grobs = list(w + theme(legend.position="none"),
-               legend,
-               c + theme(legend.position="none"),
-               f + theme(legend.position="none"),
-               d + theme(legend.position="none"),
-               legend_c),
-  layout_matrix = rbind(c(1, 1, 1, 2),
-                        c(3, 4, 5, 6)),
-  widths = c(2,2,2,1)
-)
-
-
-
-
-
-# plot param sweep
-ggplot(data, aes(x=PIXEL, y=SECONDS, group=ALGORITHM)) +
-summary <- data %>% # operate on the dataframe (ds_2021) and assign to new object (pltN)
-  dplyr::group_by(EPSG, ALGORITHM, PIXEL, PROGRAM, MAG, ORDER) %>% # pick variables to group by
-  dplyr::summarise(
-    
-    SECONDS = mean(SECONDS, na.rm=T), # mean
-    RAM = mean(RAM, na.rm=T), # mean
-    
-  ) 
-
-summary <- summary[!summary$MAG == "",]
-
-sum2 <- summary[summary$EPSG==4326,]
-
-# plot param sweep
-ggplot(sum2, aes(x=as.factor(round(PIXEL, digits = 4)), y=SECONDS, group=MAG)) +
-  geom_line(aes(color=MAG), size=2)+
-  geom_point(aes(color=MAG), size = .1)+
-  theme_minimal(base_size = 17) +
-  theme(legend.position="top", 
-        legend.key.width=unit(.3, "in")) +
-  scale_y_continuous(trans='log10') +
-  labs(y="Run Time (s)", x="Pixel Size (degrees)", color="Group:") +
-  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1)) +
-  facet_grid(vars(ALGORITHM), vars(PROGRAM)) 
-
-
-# plot param sweep
-ggplot(sum2, aes(x=as.factor(round(PIXEL, digits = 4)), y=RAM, group=MAG)) +
-  geom_line(aes(color=MAG), size=2)+
-  geom_point(aes(color=MAG), size = .1)+
-  theme_minimal(base_size = 17) +
-  theme(legend.position="top", 
-        legend.key.width=unit(.3, "in")) +
-  scale_y_continuous(trans='log10') +
-  labs(y="Memory Use (GB)", x="Pixel Size (degrees)", color="Group:") +
-  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1)) +
-  facet_grid(vars(ALGORITHM), vars(PROGRAM)) 
-
-
-# plot param sweep
-ggplot(summary, aes(x=PIXEL, y=SECONDS, group=ALGORITHM)) +
-
-  geom_line(aes(color=ALGORITHM), size=2)+
-  geom_point(aes(color=ALGORITHM), size = .1)+
-  theme_minimal(base_size = 17) +
-  facet_wrap(~ EPSG) +
-  theme(legend.position="top", 
-        legend.key.width=unit(.3, "in")) +
-  scale_y_continuous(trans='log10') +
-  labs(y="Run Time (s)", x="Pixel Size (degrees)", color="Algorithm:")
-  
-
-
-
-
-
-
-# plot param sweep
-ggplot(mem, aes(x=PIXEL, y=SECONDS, group=MEM)) +
-  geom_line(aes(color=MEM), size=2)+
-  geom_point(aes(color=MEM), size = .1)+
-  theme_minimal(base_size = 17) +
-  theme(legend.position="top", 
-        legend.key.width=unit(.3, "in")) +
-  scale_y_continuous(trans='log10') +
-  labs(y="Run Time (s)", x="Pixel Size (degrees)", color="In Memory:")
-
-
-ggplot(memReps, aes(x=PIXEL, y=RAM)) +
-  geom_point() +
-  theme_minimal(base_size = 17) +
-  labs(y="Available Memory (mb)", x="Pixel Size (degrees)") +
-  geom_smooth(se=T)
-
-##############################################################################
-
-library(tidyr)
-timesLong <- times %>% 
-  pivot_longer(
-    cols = "Spacetime":"Rasterio", 
-    names_to = "library",
-    values_to = "time"
-  )
-
-
-summary <- timesLong %>% # operate on the dataframe (ds_2021) and assign to new object (pltN)
-  dplyr::group_by(library) %>% # pick variables to group by
-  dplyr::summarise(
-    
-    mean = mean(time, na.rm=T), # mean
-    sd = sd(time, na.rm=T)
-    
-  ) 
-
-
-
-ggplot(summary) +
-  geom_bar( aes(x=library, y=mean), stat="identity", fill="deepskyblue") +
-  geom_errorbar( aes(x=library, y=mean, ymin=mean-sd, ymax=mean+sd), width=0.2, colour="black", size=1) +
-  theme_classic(base_size = 20) +
-  ylab("Run Time (s)") + # y axis label
-  xlab("Library") +# x axis label
-  scale_y_continuous(
-    sec.axis = sec_axis(~.*1, name="Lines of Code")
-  ) +
-  expand_limits(y = c(0, 75)) +
-  geom_point(aes(x=c(1,2,3), y=c(72, 64, 13)),colour="deeppink4", shape = 18, size = 10) +
-  theme( axis.line.y.right = element_line(color = "deeppink4"), 
-         axis.ticks.y.right = element_line(color = "deeppink4"),
-         axis.text.y.right = element_text(color = "deeppink4"),
-         axis.title.y.right = element_text(colour = "deeppink4"))
-  
-  
-
-
-# plot param sweep
-
-ggplot(sum2, aes(x=as.factor(round(PIXEL, digits = 4)), y=SECONDS, group=MAG)) +
-  geom_line(aes(color=MAG), size=2)+
-  geom_point(aes(color=MAG), size = .1)+
-  theme_minimal(base_size = 17) +
-  theme(legend.position="top", 
-        legend.key.width=unit(.3, "in")) +
-  scale_y_continuous(trans='log10') +
-  labs(y="Run Time (s)", x="Pixel Size (degrees)", color="Group:") +
-  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1)) +
-  facet_grid(vars(ALGORITHM), vars(PROGRAM)) 
-
-
-# plot param sweep
-ggplot(dat, aes(x=as.factor(round(PIXEL, digits = 4)), y=RAM, group=MAG)) +
-  geom_line(aes(color=MAG), size=2)+
-  geom_point(aes(color=MAG), size = .1)+
-  theme_minimal(base_size = 17) +
-  theme(legend.position="top", 
-        legend.key.width=unit(.3, "in")) +
-  labs(y="Memory (gb)", x="Pixel Size (degrees)", color="Group:") +
-  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1)) +
-  facet_grid(vars(ALGORITHM), vars(EPSG))
-
-
-
-
-# plot param sweep
-ggplot(dat, aes(x=ORDER, y=SECONDS, group=MAG)) +
-  geom_line(aes(color=MAG), size=2)+
-  geom_point(aes(color=MAG), size = .1)+
-  theme_minimal(base_size = 17) +
-  theme(legend.position="top", 
-        legend.key.width=unit(.3, "in")) +
-  scale_y_continuous(trans='log10') +
-  labs(y="Run Time (s)", x="Pixel Size (order of magnitude)", color="Group:") +
-  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1)) +
-  facet_grid(vars(ALGORITHM), vars(EPSG)) 
-
-# plot param sweep
-ggplot(dat, aes(x=ORDER, y=RAM, group=MAG)) +
-  geom_line(aes(color=MAG), size=2)+
-  geom_point(aes(color=MAG), size = .1)+
-  theme_minimal(base_size = 17) +
-  theme(legend.position="top", 
-        legend.key.width=unit(.3, "in")) +
-  labs(y="Memory (gb)", x="Pixel Size (order of magnitude)", color="Group:") +
-  theme(axis.text.x = element_text(angle = 45, vjust = 1, hjust=1)) +
-  facet_grid(vars(ALGORITHM), vars(EPSG)) 
-
-
 
 
 
@@ -388,3 +127,70 @@ ggplot(summ1, aes(x = library, y = mean, fill = library)) +
     expand = expansion(mult = c(0, 0.10))
   ) 
 
+
+
+
+
+# Change to the CSV generated on the machine being plotted.
+dat <- read.csv("resolution_sweep_macstudio_3libraries.csv")
+
+# Inspect failed, skipped or numerically inequivalent trials before plotting.
+print(dat %>% count(status, validation))
+
+summ <- dat %>%
+  filter(status == "ok", tolower(as.character(all_match)) == "true") %>%
+  mutate(
+    group = factor(group, levels = c("1", "5", "native")),
+    algorithm = factor(algorithm, levels = c("average", "lanczos", "near")),
+    library = factor(library, levels = c("GDAL", "Rasterio", "Spacetime"))
+  ) %>%
+  group_by(machine, library, algorithm, group, pixel_size) %>%
+  summarise(
+    mean_time = mean(seconds),
+    se_time = sd(seconds) / sqrt(n()),
+    mean_memory = mean(peak_rss_gib),
+    mean_extra_memory = mean(peak_minus_baseline_gib),
+    se_memory = sd(peak_rss_gib) / sqrt(n()),
+    n = n(),
+    .groups = "drop"
+  )
+
+# Keep machines separate; run this script once per machine-specific CSV.
+if (nrow(summ) == 0) stop("No complete, validated three-library comparisons to plot.")
+stopifnot(n_distinct(summ$machine) == 1)
+
+base_plot <- ggplot(summ, aes(x = pixel_size, color = group, group = group)) +
+  facet_grid(algorithm ~ library) +
+  scale_x_log10() +
+  scale_color_manual(values = c("1" = "#F8766D", "5" = "#00BA38", "native" = "#619CFF")) +
+  labs(x = "Pixel Size (degrees)", color = "Group:") +
+  theme_bw(base_size = 13) +
+  theme(
+    legend.position = "top",
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    strip.background = element_blank(),
+    panel.grid.minor = element_blank()
+  )
+
+# Runtime figure
+p_time <- base_plot +
+  geom_line(aes(y = mean_time), linewidth = 0.8) +
+  geom_point(aes(y = mean_time), size = 1.5) +
+  scale_y_log10() +
+  labs(y = "Run Time (s)")
+
+# Peak process memory figure (absolute resident set size, not system memory)
+p_memory <- base_plot +
+  geom_line(aes(y = mean_memory), linewidth = 0.8) +
+  geom_point(aes(y = mean_memory), size = 1.5) +
+  labs(y = "Peak Process Memory (GiB)")
+
+# Additional peak RSS above baseline; not a direct measure of allocations.
+p_extra <- base_plot +
+  geom_line(aes(y = mean_extra_memory), linewidth = 0.8) +
+  geom_point(aes(y = mean_extra_memory), size = 1.5) +
+  labs(y = "Peak RSS Above Baseline (GiB)")
+
+p_time
+p_memory
+p_extra
