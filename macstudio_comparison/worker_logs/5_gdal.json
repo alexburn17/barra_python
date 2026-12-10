@@ -1,0 +1,149 @@
+{
+  "machine": "mac_studio",
+  "n_reps": 20,
+  "seed": 42,
+  "cache_mib": null,
+  "future_files": [
+    "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_01_2011_2040_norm.tif",
+    "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_02_2011_2040_norm.tif",
+    "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_03_2011_2040_norm.tif",
+    "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_04_2011_2040_norm.tif",
+    "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_05_2011_2040_norm.tif",
+    "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_06_2011_2040_norm.tif",
+    "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_07_2011_2040_norm.tif",
+    "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_08_2011_2040_norm.tif",
+    "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_09_2011_2040_norm.tif",
+    "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_10_2011_2040_norm.tif",
+    "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_11_2011_2040_norm.tif",
+    "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_12_2011_2040_norm.tif"
+  ],
+  "past_files": [
+    "/Users/pburnham/Documents/geospatialData/chelsa_data/tmax_day_2019/daymet_v4_daily_na_tmax_2019.nc"
+  ],
+  "resolution": 0.08333333333333333,
+  "crop_bounds": [
+    -74,
+    42,
+    -66,
+    48
+  ],
+  "noneVal": -9999,
+  "grid_height": 72,
+  "grid_width": 96,
+  "output_dir": "/Users/pburnham/Documents/GitHub/barra_python/delta_benchmark_memory_mac_studio_bhggrpx3",
+  "atol": 0.0001,
+  "rtol": 1e-06,
+  "python": "3.9.16",
+  "system": "macOS-13.1-arm64-arm-64bit",
+  "architecture": "arm64",
+  "source_encoding": [
+    {
+      "path": "/Users/pburnham/Documents/geospatialData/chelsa_data/tmax_day_2019/daymet_v4_daily_na_tmax_2019.nc",
+      "bands": 365,
+      "units": "degrees C",
+      "scale": null,
+      "offset": null,
+      "nodata": -9999.0
+    },
+    {
+      "path": "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_01_2011_2040_norm.tif",
+      "bands": 1,
+      "units": "",
+      "scale": 0.1,
+      "offset": -273.15,
+      "nodata": 65535.0
+    },
+    {
+      "path": "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_02_2011_2040_norm.tif",
+      "bands": 1,
+      "units": "",
+      "scale": 0.1,
+      "offset": -273.15,
+      "nodata": 65535.0
+    },
+    {
+      "path": "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_03_2011_2040_norm.tif",
+      "bands": 1,
+      "units": "",
+      "scale": 0.1,
+      "offset": -273.15,
+      "nodata": 65535.0
+    },
+    {
+      "path": "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_04_2011_2040_norm.tif",
+      "bands": 1,
+      "units": "",
+      "scale": 0.1,
+      "offset": -273.15,
+      "nodata": 65535.0
+    },
+    {
+      "path": "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_05_2011_2040_norm.tif",
+      "bands": 1,
+      "units": "",
+      "scale": 0.1,
+      "offset": -273.15,
+      "nodata": 65535.0
+    },
+    {
+      "path": "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_06_2011_2040_norm.tif",
+      "bands": 1,
+      "units": "",
+      "scale": 0.1,
+      "offset": -273.15,
+      "nodata": 65535.0
+    },
+    {
+      "path": "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_07_2011_2040_norm.tif",
+      "bands": 1,
+      "units": "",
+      "scale": 0.1,
+      "offset": -273.15,
+      "nodata": 65535.0
+    },
+    {
+      "path": "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_08_2011_2040_norm.tif",
+      "bands": 1,
+      "units": "",
+      "scale": 0.1,
+      "offset": -273.15,
+      "nodata": 65535.0
+    },
+    {
+      "path": "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_09_2011_2040_norm.tif",
+      "bands": 1,
+      "units": "",
+      "scale": 0.1,
+      "offset": -273.15,
+      "nodata": 65535.0
+    },
+    {
+      "path": "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_10_2011_2040_norm.tif",
+      "bands": 1,
+      "units": "",
+      "scale": 0.1,
+      "offset": -273.15,
+      "nodata": 65535.0
+    },
+    {
+      "path": "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_11_2011_2040_norm.tif",
+      "bands": 1,
+      "units": "",
+      "scale": 0.1,
+      "offset": -273.15,
+      "nodata": 65535.0
+    },
+    {
+      "path": "/Users/pburnham/Documents/geospatialData/chelsa_data/max_future/CHELSA_gfdl-esm4_r1i1p1f1_w5e5_ssp585_tasmax_12_2011_2040_norm.tif",
+      "bands": 1,
+      "units": "",
+      "scale": 0.1,
+      "offset": -273.15,
+      "nodata": 65535.0
+    }
+  ],
+  "keep_cubes": true,
+  "library": "GDAL",
+  "replicate": 5,
+  "order_position": 2
+}
