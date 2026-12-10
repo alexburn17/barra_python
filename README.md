@@ -1,84 +1,73 @@
+# Spacetime: Computational Benchmarks and Reproducibility
 
+This repository contains the source code, computational benchmarks, case study analyses, and figure-generation scripts associated with the Spacetime manuscript. These analyses evaluate the computational performance and programming complexity of Spacetime relative to existing geospatial processing libraries.
 
-![Spacetime logo](/Users/pburnham/Desktop/barracudaDocumentation/barraLogo.jpg)
+## Computational benchmarks
 
+The benchmarks compare Spacetime, GDAL, and Rasterio across a series of spatiotemporal data-processing tasks, including a climate delta-method case study and parameter sweeps evaluating computational performance under different processing conditions.
 
------------------
+Benchmarking is conducted on two independent computing systems:
 
-# spacetime: A user-friendly tool for working with spatiotemporal data.   
+- Apple Mac Studio
+- Apple MacBook Pro
 
-## About spacetime
+Each benchmark is replicated 30 times per machine.
 
-The main objective of the spacetime python library is to make tasks like loading, rescaling, merging, and conducting mathmatical operations on spatiotemporal (or other D-dimensional data sets) easier for the user by providing a set of concise yet powerful functions. spacetime opperations utilize a cube-like structure for all data sets that makes storing and manipulating large D-dimensional datasets more efficient. For scientists working with spatiotemporal data (such as climate or weather data sets) spacetime is an ideal platform that allows the user to focus on the science rather than the coding.
+## Computational environment
 
-## Main Functionality
-spacetime is in the beta stage (version number = 0.0.1) and additional functionality will be added on a regular basis. The current functionality of spacetime is below:
+The hardware specifications, operating system versions, Python environments, package versions, and underlying geospatial library versions are documented separately for each machine in the `reproducibility/` directory.
 
-- raster_align: aligns a set of raster file to a common grid size and EPSG code.
-- raster_trim: Trims a set of raster files to the largest common bounding box.
-- get_coords: Returns an array of the coordinates (latidute and longitude) for any raster file type.
-- cuberator: Writes a spacetime dataset to a specified file type.
-- cube_smasher: Takes a set of raster files or D-dimensional arrays, scales them to a common scale and conducts a user defined mathmatical operation or  function call.
-- visulize: takes a spacetime data set and plots a series of basic figures.
+Each machine-specific directory contains the following files:
 
-## A Simple Example
+| File | Description |
+|---|---|
+| `environment.yml` | Conda environment and package dependencies |
+| `requirements.txt` | Python package inventory |
+| `packages.txt` | Installed packages and distribution channels |
+| `hardware.txt` | Hardware and operating system specifications |
+| `library_versions.txt` | Versions of primary packages and underlying compiled libraries |
 
-In the following example, two .tif files with different spatial scales are passed to the cube smasher function, which rescales them to a common grid, and conducts the following mathmatical operation where a and b are the 3 dimensional data sets contained in the .tif files and c is a constant scaler value of 5:
+### Recreating the computational environment
 
-<math display="block">
- <mrow>
-  <mi>a</mi>
-  <mo>+</mo>
-  <msup>
-   <mi>b</mi>
-   <mi>c</mi>
-  </msup>
- </mrow>
-     <mo>=</mo>
-    <mi>result</mi>
- 
-</math>
+The Conda environment used on the Mac Studio can be recreated using:
 
-```python
-
-# paths to tif files with different spatial grid sizes
-path1 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_1km.tif"
-path2 = "/Users/pburnham/Documents/geospatialData/Carya_ovata/Carya_ovata_sim_disc_10km.tif"
-
-# mathmatical operations on two netCDF files of different scales
-y, coords = cube_smasher(eq = "a + b ** c", a=path1, b=path2, c = 5, fromFiles = True)
-
+```bash
+conda env create -n spacetime_benchmark -f reproducibility/mac_studio/environment.yml
+conda activate spacetime_benchmark
 ```
 
-The function returns the new cube data set as a numpy array as well as the latitude and longitude cordinates. 
+Alternatively, the MacBook Pro environment is documented in `reproducibility/macbook_pro/`.
 
-## Documentation
+Exact Conda package builds are provided for platform-specific reproducibility. Package availability may differ across operating systems and processor architectures.
 
-The full documentation for this library may be found at https://biobarricuda.com/software/spacetime-documentation
+## Delta-method case study
 
+The delta-method case study compares the implementation of a climate projection workflow using Spacetime, GDAL, and Rasterio.
 
-## Dependancies
+All three implementations use equivalent input datasets, spatial and temporal processing parameters, and mathematical operations to generate daily future temperature estimates.
 
-- spacetime relies on the Python bindings of GDAL for most of its geographic rescalling functionality.
-- spacetime ustilizes the netCDF4 library for storing and passing data sets between functions.
+The GDAL and Rasterio implementations are streamlined to retain intermediate arrays in memory, whereas Spacetime follows its native cube-based workflow. Final outputs are compared numerically to assess equivalence.
 
+Execution times are recorded for three processing stages:
 
-## Installation
+1. Input preparation and spatial alignment.
+2. Monthly delta calculation.
+3. Final daily estimate calculation and output writing.
 
-The source code may be found on Github at (my github repo for spacetime)
+Total execution time is calculated as the sum of these stages. Library execution order is randomized within each replicate to reduce systematic caching effects.
 
-The latest version of spacetime may be installed from the [Python
-Package Index (PyPI)](https://pypi.org/project/pandas).
+## Input data
 
-```sh
-pip install spacetime
-```
+The case study uses historical daily maximum temperature data from Daymet and projected monthly maximum temperature data from CHELSA.
 
+Input data must be obtained separately from the original data providers. Dataset versions, acquisition instructions, and preprocessing requirements should be consulted before executing the benchmark scripts.
 
-## Authors
+## Reproducing manuscript figures
 
-- P. Alexander Burnham
-- Brian McGill
-- Nicholas Gotelli
-- Matt Dube
+Benchmark results are retained as CSV files to allow manuscript figures to be reproduced independently of the computational benchmarks.
 
+Figure-generation scripts are written in R using ggplot2. Raw benchmark results are retained for each computing system to facilitate independent evaluation of computational performance.
+
+## Spacetime software
+
+The Spacetime libraries are available for Python (`spacetimepy`) and R (`spacetimer`).

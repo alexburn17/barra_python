@@ -1,3 +1,49 @@
+########################################################################################################################
+# Spacetime computational benchmark
+# Climate delta-method case study
+# P. Alexander Burnham
+# 10 December 2026
+#
+# This script compares the computational performance of Spacetime,
+# GDAL, and Rasterio for a climate delta-method workflow.
+#
+# Benchmark specifications:
+#   - Replicates: 30 per library per machine
+#   - Execution order: randomized within replicates
+#   - Target CRS: EPSG:4326
+#   - Spatial resolution: 1/12 degree
+#   - Spatial extent: -74, 42, -66, 48
+#   - Resampling algorithm: nearest neighbor
+#   - Historical input: 365 daily time steps (2019)
+#   - Future input: 12 monthly time steps
+#   - Output format: NetCDF4
+#   - Output data type: Float32
+#
+# Timing intervals:
+#   1. Input preparation and spatial alignment
+#   2. Monthly delta calculation
+#   3. Final daily estimate calculation and output writing
+#
+# Total execution time is calculated as the sum of the three stages.
+#
+# GDAL and Rasterio use streamlined implementations that retain
+# intermediate arrays in memory. Spacetime uses its native
+# cube-based workflow, including intermediate cube creation.
+#
+# Final numerical outputs are compared outside the timed sections.
+# Execution times are stored in long-format CSV files.
+#
+# Hardware specifications, software versions, and complete Conda
+# environments for both computing systems are documented in:
+#
+#   reproducibility/mac_studio/
+#   reproducibility/macbook_pro/
+#
+# See README.md for environment reconstruction, input data
+# acquisition, and manuscript figure reproduction instructions.
+########################################################################################################################
+
+
 from __future__ import division
 
 # from spacetimepy.input.readData import read_data
