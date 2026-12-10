@@ -1,0 +1,20 @@
+Hardware specifications
+-----------------------
+Apple M1
+hw.model: MacBookPro17,1
+hw.physicalcpu: 8
+hw.logicalcpu: 8
+hw.memsize: 17179869184
+arm64
+
+Operating system
+----------------
+ProductName:		macOS
+ProductVersion:		14.8.1
+BuildVersion:		23J30
+
+Software environment
+--------------------
+conda 25.11.1
+Python 3.9.18
+arm64
