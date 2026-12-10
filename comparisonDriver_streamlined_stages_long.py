@@ -77,7 +77,7 @@ print("Benchmark: streamlined GDAL and Rasterio (final output only)")
 # not isolated measurements of disk I/O or raster warping.
 stages = ["input_prep", "monthly_delta", "final_estimate_write", "total"]
 names = ["Spacetime", "GDAL", "Rasterio"]
-n_reps = 2 # change 30 to 2 for a quick test
+n_reps = 20 # change 20 to 2 for a quick test
 time_columns = ["replicate", "library", "stage", "seconds"]
 outTimes = []
 
