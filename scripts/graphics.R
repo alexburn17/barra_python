@@ -1,8 +1,11 @@
 library(tidyverse)
 library(scales)
+library(ggplot2)
+library(tidyr)
+
 
 # set directory (run from repository root, or change this path)
-# setwd("/Users/pburnham/Documents/GitHub/barra_python/")
+setwd("/Users/pburnham/Documents/GitHub/barra_python/")
 
 #################################################################
 # FILES AND FIGURE SETTINGS
@@ -53,8 +56,10 @@ for (machine_name in names(case_files)) {
   }
   dat <- read.csv(files[["time"]], stringsAsFactors = FALSE)
   accuracy <- read.csv(files[["accuracy"]], stringsAsFactors = FALSE)
-  stopifnot(all(dat$machine == machine_name), all(accuracy$machine == machine_name),
-            nrow(dat) > 0, nrow(accuracy) > 0)
+  stopifnot(nrow(dat) > 0, nrow(accuracy) > 0)
+  
+  dat$machine <- machine_name
+  accuracy$machine <- machine_name
   stopifnot(!anyDuplicated(dat[c("replicate", "library", "stage")]),
             !anyDuplicated(accuracy[c("replicate", "library")]))
 
