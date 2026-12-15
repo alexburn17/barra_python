@@ -12,3 +12,5 @@ sample.tif
 /rasters
 future_est.csv
 .DS_Store
+!demoData/LULC_1995.tif
+!demoData/India_cropped-area_1km_2016.tif
