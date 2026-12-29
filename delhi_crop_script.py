@@ -2,12 +2,36 @@ import os
 import spacetimepy as st
 from urllib.request import urlretrieve
 
+
+
+import inspect
+import importlib.metadata
+import plotly
+
+print("Spacetime version:", importlib.metadata.version("spacetimepy"))
+print("Plotly version:", plotly.__version__)
+print("Package location:", st.__file__)
+
+print(inspect.getsource(
+    st.plot_cube.__globals__["plot_spatial"]
+))
+
+
+import sys
+
+print(sys.executable)
+print(st.__file__)
+
+
+
+# BRING IN FILES
+##################################################
 url = ("https://raw.githubusercontent.com/"
        "alexburn17/barra_python/main/demoData/")
 
 files = ["LULC_1995.tif", "India_cropped-area_1km_2016.tif"]
 
-# if files exist localy, do not download them again
+# if files exist locally, do not download them again
 for file in files:
     if not os.path.exists(file):
         urlretrieve(url + file, file)
@@ -26,7 +50,7 @@ print(data.get_nodata_value())
 
 # Spatially align and crop rasters to Delhi
 aligned = st.raster_align(
-    data=data, SRS=4326, resolution=0.01,
+    data=data, SRS=4326, resolution=0.001,
     algorithm="near", noneVal=127, method="corners",
     ul=[76.84, 28.88], lr=[77.35, 28.40]
 )
@@ -45,3 +69,6 @@ print(cube.get_epsg_code())
 print(cube.get_units())
 print(cube.get_nodata_value())
 print(cube.get_var_names())
+
+# Visualize the two variables
+st.plot_cube(cube=cube, plot_type="space", variable="LULC_1995")
