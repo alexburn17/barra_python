@@ -4,26 +4,6 @@ from urllib.request import urlretrieve
 
 
 
-import inspect
-import importlib.metadata
-import plotly
-
-print("Spacetime version:", importlib.metadata.version("spacetimepy"))
-print("Plotly version:", plotly.__version__)
-print("Package location:", st.__file__)
-
-print(inspect.getsource(
-    st.plot_cube.__globals__["plot_spatial"]
-))
-
-
-import sys
-
-print(sys.executable)
-print(st.__file__)
-
-
-
 # BRING IN FILES
 ##################################################
 url = ("https://raw.githubusercontent.com/"
@@ -70,5 +50,5 @@ print(cube.get_units())
 print(cube.get_nodata_value())
 print(cube.get_var_names())
 
-# Visualize the two variables
+# Visualize the variable (LULC_1995) on a map
 st.plot_cube(cube=cube, plot_type="space", variable="LULC_1995")
